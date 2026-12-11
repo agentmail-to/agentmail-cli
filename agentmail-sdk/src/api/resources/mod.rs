@@ -8,13 +8,17 @@
 //! - **Accounts**
 //! - **Agent**
 //! - **ApiKeys**
+//! - **Apps**
+//! - **AuditLogs**
 //! - **Auth**
+//! - **Credentials**
 //! - **Domains**
 //! - **Drafts**
+//! - **Forwarding**
 //! - **Lists**
 //! - **Metrics**
 //! - **Organizations**
-//! - **Providers**
+//! - **SmartLabels**
 //! - **Threads**
 
 use crate::{ApiError, ClientConfig};
@@ -22,15 +26,19 @@ use crate::{ApiError, ClientConfig};
 pub mod accounts;
 pub mod agent;
 pub mod api_keys;
+pub mod apps;
+pub mod audit_logs;
 pub mod auth;
+pub mod credentials;
 pub mod domains;
 pub mod drafts;
+pub mod forwarding;
 pub mod inboxes;
 pub mod lists;
 pub mod metrics;
 pub mod organizations;
 pub mod pods;
-pub mod providers;
+pub mod smart_labels;
 pub mod threads;
 pub mod webhooks;
 pub struct ApiClient {
@@ -41,13 +49,17 @@ pub struct ApiClient {
     pub accounts: AccountsClient,
     pub agent: AgentClient,
     pub api_keys: ApiKeysClient,
+    pub apps: AppsClient,
+    pub audit_logs: AuditLogsClient,
     pub auth: AuthClient,
+    pub credentials: CredentialsClient,
     pub domains: DomainsClient,
     pub drafts: DraftsClient,
+    pub forwarding: ForwardingClient,
     pub lists: ListsClient,
     pub metrics: MetricsClient,
     pub organizations: OrganizationsClient,
-    pub providers: ProvidersClient,
+    pub smart_labels: SmartLabelsClient,
     pub threads: ThreadsClient,
 }
 
@@ -61,13 +73,17 @@ impl ApiClient {
             accounts: AccountsClient::new(config.clone())?,
             agent: AgentClient::new(config.clone())?,
             api_keys: ApiKeysClient::new(config.clone())?,
+            apps: AppsClient::new(config.clone())?,
+            audit_logs: AuditLogsClient::new(config.clone())?,
             auth: AuthClient::new(config.clone())?,
+            credentials: CredentialsClient::new(config.clone())?,
             domains: DomainsClient::new(config.clone())?,
             drafts: DraftsClient::new(config.clone())?,
+            forwarding: ForwardingClient::new(config.clone())?,
             lists: ListsClient::new(config.clone())?,
             metrics: MetricsClient::new(config.clone())?,
             organizations: OrganizationsClient::new(config.clone())?,
-            providers: ProvidersClient::new(config.clone())?,
+            smart_labels: SmartLabelsClient::new(config.clone())?,
             threads: ThreadsClient::new(config.clone())?,
         })
     }
@@ -76,14 +92,18 @@ impl ApiClient {
 pub use accounts::AccountsClient;
 pub use agent::AgentClient;
 pub use api_keys::ApiKeysClient;
+pub use apps::AppsClient;
+pub use audit_logs::AuditLogsClient;
 pub use auth::AuthClient;
+pub use credentials::CredentialsClient;
 pub use domains::DomainsClient;
 pub use drafts::DraftsClient;
+pub use forwarding::ForwardingClient;
 pub use inboxes::InboxesClient;
 pub use lists::ListsClient;
 pub use metrics::MetricsClient;
 pub use organizations::OrganizationsClient;
 pub use pods::PodsClient;
-pub use providers::ProvidersClient;
+pub use smart_labels::SmartLabelsClient;
 pub use threads::ThreadsClient;
 pub use webhooks::WebhooksClient;

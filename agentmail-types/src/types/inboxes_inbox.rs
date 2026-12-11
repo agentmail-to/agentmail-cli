@@ -14,6 +14,19 @@ pub struct InboxesInbox {
     pub display_name: Option<InboxesDisplayName>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client_id: Option<InboxesClientId>,
+    /// `deactivated` when the inbox is deactivated. `inactive` when the
+    /// inbox has not sent or received mail in 30 days; it still sends and
+    /// receives normally. Omitted when the inbox is active. Treat any value
+    /// other than `deactivated` as an inbox that sends and receives normally.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<InboxesInboxStatus>,
+    /// When the inbox is scheduled to deactivate. Omitted when no
+    /// deactivation is scheduled, and cleared once it happens.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub deactivate_at: Option<InboxesDeactivateAt>,
+    /// The signature added to messages this inbox sends. Omitted when none is set.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub signature: Option<InboxesInboxSignature>,
     /// Custom metadata attached to the inbox.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata: Option<InboxesMetadata>,
@@ -41,6 +54,9 @@ pub struct InboxesInboxBuilder {
     email: Option<InboxesEmail>,
     display_name: Option<InboxesDisplayName>,
     client_id: Option<InboxesClientId>,
+    status: Option<InboxesInboxStatus>,
+    deactivate_at: Option<InboxesDeactivateAt>,
+    signature: Option<InboxesInboxSignature>,
     metadata: Option<InboxesMetadata>,
     updated_at: Option<DateTime<FixedOffset>>,
     created_at: Option<DateTime<FixedOffset>>,
@@ -69,6 +85,21 @@ impl InboxesInboxBuilder {
 
     pub fn client_id(mut self, value: InboxesClientId) -> Self {
         self.client_id = Some(value);
+        self
+    }
+
+    pub fn status(mut self, value: InboxesInboxStatus) -> Self {
+        self.status = Some(value);
+        self
+    }
+
+    pub fn deactivate_at(mut self, value: InboxesDeactivateAt) -> Self {
+        self.deactivate_at = Some(value);
+        self
+    }
+
+    pub fn signature(mut self, value: InboxesInboxSignature) -> Self {
+        self.signature = Some(value);
         self
     }
 
@@ -101,6 +132,9 @@ impl InboxesInboxBuilder {
             email: self.email.ok_or_else(|| BuildError::missing_field("email"))?,
             display_name: self.display_name,
             client_id: self.client_id,
+            status: self.status,
+            deactivate_at: self.deactivate_at,
+            signature: self.signature,
             metadata: self.metadata,
             updated_at: self.updated_at.ok_or_else(|| BuildError::missing_field("updated_at"))?,
             created_at: self.created_at.ok_or_else(|| BuildError::missing_field("created_at"))?,

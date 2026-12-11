@@ -10,9 +10,10 @@
 pub mod resources;
 
 pub use resources::{
-    AccountsClient, AgentClient, ApiClient, ApiKeysClient, AuthClient, DomainsClient, DraftsClient,
-    InboxesClient, ListsClient, MetricsClient, OrganizationsClient, PodsClient, ProvidersClient,
-    ThreadsClient, WebhooksClient,
+    AccountsClient, AgentClient, ApiClient, ApiKeysClient, AppsClient, AuditLogsClient, AuthClient,
+    CredentialsClient, DomainsClient, DraftsClient, ForwardingClient, InboxesClient, ListsClient,
+    MetricsClient, OrganizationsClient, PodsClient, SmartLabelsClient, ThreadsClient,
+    WebhooksClient,
 };
 
 pub use agentmail_types::*;
