@@ -3939,7 +3939,7 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: unresolved
+    status: resolving
   - id: patch-9c5e5935
     content_hash: sha256:4028d9dcd63eeec99dcff572323eea21bca92f35bc501bb4e37976dfd5bcd38c
     original_commit: 9c5e593522dcc9eaf98056966c8259239c329da3
@@ -7731,7 +7731,7 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: unresolved
+    status: resolving
   - id: patch-b8e6ac9c
     content_hash: sha256:7b5ffd347432b98c7f07d951adc1c88407de456422cecedb103e7f1c8f5fcba2
     original_commit: b8e6ac9c944a75ed4263a558811a73d9f3a0730b
