@@ -8,19 +8,25 @@ Full command reference for `agentmail`.
 - [`agentmail agent`](#agentmail-agent)
 - [`agentmail api-keys`](#agentmail-api-keys)
 - [`agentmail apps`](#agentmail-apps)
+- [`agentmail audit-logs`](#agentmail-audit-logs)
 - [`agentmail auth`](#agentmail-auth)
+- [`agentmail credentials`](#agentmail-credentials)
 - [`agentmail domains`](#agentmail-domains)
 - [`agentmail drafts`](#agentmail-drafts)
+- [`agentmail forwarding`](#agentmail-forwarding)
 - [`agentmail inboxes`](#agentmail-inboxes)
 - [`agentmail inboxes accounts`](#agentmail-inboxes-accounts)
 - [`agentmail inboxes api-keys`](#agentmail-inboxes-api-keys)
 - [`agentmail inboxes calendar`](#agentmail-inboxes-calendar)
+- [`agentmail inboxes credentials`](#agentmail-inboxes-credentials)
 - [`agentmail inboxes drafts`](#agentmail-inboxes-drafts)
 - [`agentmail inboxes events`](#agentmail-inboxes-events)
 - [`agentmail inboxes files`](#agentmail-inboxes-files)
+- [`agentmail inboxes forwarding`](#agentmail-inboxes-forwarding)
 - [`agentmail inboxes lists`](#agentmail-inboxes-lists)
 - [`agentmail inboxes messages`](#agentmail-inboxes-messages)
 - [`agentmail inboxes metrics`](#agentmail-inboxes-metrics)
+- [`agentmail inboxes smart-labels`](#agentmail-inboxes-smart-labels)
 - [`agentmail inboxes threads`](#agentmail-inboxes-threads)
 - [`agentmail inboxes webhooks`](#agentmail-inboxes-webhooks)
 - [`agentmail inboxes webhooks polling`](#agentmail-inboxes-webhooks-polling)
@@ -30,14 +36,19 @@ Full command reference for `agentmail`.
 - [`agentmail pods`](#agentmail-pods)
 - [`agentmail pods accounts`](#agentmail-pods-accounts)
 - [`agentmail pods api-keys`](#agentmail-pods-api-keys)
+- [`agentmail pods audit-logs`](#agentmail-pods-audit-logs)
+- [`agentmail pods credentials`](#agentmail-pods-credentials)
 - [`agentmail pods domains`](#agentmail-pods-domains)
 - [`agentmail pods drafts`](#agentmail-pods-drafts)
+- [`agentmail pods forwarding`](#agentmail-pods-forwarding)
 - [`agentmail pods inboxes`](#agentmail-pods-inboxes)
 - [`agentmail pods lists`](#agentmail-pods-lists)
 - [`agentmail pods metrics`](#agentmail-pods-metrics)
+- [`agentmail pods smart-labels`](#agentmail-pods-smart-labels)
 - [`agentmail pods threads`](#agentmail-pods-threads)
 - [`agentmail pods webhooks`](#agentmail-pods-webhooks)
 - [`agentmail pods webhooks polling`](#agentmail-pods-webhooks-polling)
+- [`agentmail smart-labels`](#agentmail-smart-labels)
 - [`agentmail threads`](#agentmail-threads)
 - [`agentmail webhooks`](#agentmail-webhooks)
 - [`agentmail webhooks polling`](#agentmail-webhooks-polling)
@@ -323,6 +334,34 @@ Searches apps by name prefix.
 
 ---
 
+### `agentmail audit-logs`
+
+#### `agentmail audit-logs list`
+
+Every create, update, and delete in the organization, with who made it, when, and which
+resources it applied to. Read it in ascending order with `page_token` to feed a SIEM:
+ascending reads return only events stored at least 60 seconds ago, so a poller that
+keeps its token never skips one. Descending order, the default, returns the newest events
+first, including the last 60 seconds. Events are kept for 90 days.
+
+Requires the `audit_log_read` permission. An organization-scoped key reads the whole
+organization; a pod-scoped key reads its own pod. An inbox-scoped key gets a `403`.
+See [Audit Log](/audit-log).
+
+`GET /v0/audit-logs`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `Ascending` | No | Read oldest first. Use `true` to poll: the page ends 60 seconds before now, and
+`next_page_token` is always returned. |
+| `--after` | `After` | No | Return events stored at or after this time, in UTC. Without `after` or a
+`page_token`, an ascending read starts at the oldest event kept. |
+| `--before` | `Before` | No | Return events stored before this time, in UTC. Must be later than `after`. |
+
+---
+
 ### `agentmail auth`
 
 #### `agentmail auth me`
@@ -335,6 +374,133 @@ agentmail auth me
 ```
 
 `GET /v0/auth/me`
+
+---
+
+### `agentmail credentials`
+
+#### `agentmail credentials assert`
+
+Sign In With Passkey
+
+`POST /v0/credentials/assert`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials create`
+
+Create Credential
+
+`POST /v0/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials delete`
+
+Delete Credential
+
+`DELETE /v0/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail credentials get`
+
+Get Credential
+
+`GET /v0/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail credentials list`
+
+List Credentials
+
+`GET /v0/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `boolean` | No |  |
+| `--origin` | `string` | No |  |
+| `--rp-id` | `string` | No |  |
+| `--site` | `string` | No |  |
+| `--name` | `string` | No |  |
+
+#### `agentmail credentials proxy`
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+
+`POST /v0/credentials/{credential_id}/proxy`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials register`
+
+Register Passkey
+
+`POST /v0/credentials/register`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials retrieve`
+
+Retrieve Credential
+
+`POST /v0/credentials/{credential_id}/retrieve`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials rotate`
+
+Rotate Credential
+
+`POST /v0/credentials/{credential_id}/rotate`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials sign`
+
+Sign With Credential
+
+`POST /v0/credentials/{credential_id}/sign`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail credentials update`
+
+Update Credential
+
+`PATCH /v0/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -495,6 +661,89 @@ agentmail drafts list
 
 ---
 
+### `agentmail forwarding`
+
+#### `agentmail forwarding confirm-verification`
+
+Submit the code emailed by Start Verification to verify the address. A code allows 10 wrong
+attempts, then stops working even with the right code, and Start Verification sends a new one.
+Needs an organization- or pod-scoped API key in an organization that has completed agent
+verification.
+
+**CLI:**
+```bash
+agentmail forwarding confirm-verification --destination ops@example.com --code 7KQ2M-XW9PD
+```
+
+`POST /v0/forwarding/verifications/confirm`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail forwarding delete`
+
+Remove the organization's forwarding, so its inboxes stop forwarding unless their pod or the
+inbox sets its own. Verified addresses stay verified, so adding one again needs no new code.
+Returns `not_found` when the organization sets no forwarding.
+
+**CLI:**
+```bash
+agentmail forwarding delete
+```
+
+`DELETE /v0/forwarding`
+
+#### `agentmail forwarding get`
+
+Get the forwarding the organization sets. Pods and inboxes that set no forwarding of their own
+use this list. Needs an organization-scoped API key.
+
+**CLI:**
+```bash
+agentmail forwarding get
+```
+
+`GET /v0/forwarding`
+
+#### `agentmail forwarding start-verification`
+
+Email a confirmation code to an address, so it can receive forwarded mail once confirmed.
+Verification belongs to the organization: once verified, the address can be used at the
+organization, any pod and any inbox. Starting again replaces any code already sent to the
+address. Needs an organization- or pod-scoped API key in an organization that has completed
+agent verification.
+
+**CLI:**
+```bash
+agentmail forwarding start-verification --destination ops@example.com
+```
+
+`POST /v0/forwarding/verifications`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail forwarding update`
+
+Set the addresses the organization forwards to. The list replaces the current one. An address
+that is not verified is saved but receives nothing until it is verified. Needs an
+organization-scoped API key in an organization that has completed agent verification.
+
+**CLI:**
+```bash
+agentmail forwarding update --destinations ops@example.com --destinations archive@example.com
+```
+
+`PUT /v0/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `agentmail inboxes`
 
 #### `agentmail inboxes authorize`
@@ -526,6 +775,8 @@ agentmail inboxes create --display-name "My Agent" --username myagent --domain a
 | `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
 
 #### `agentmail inboxes delete`
+
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
 **CLI:**
 ```bash
@@ -590,8 +841,9 @@ cannot exceed 100. A page can be empty and still carry a
 agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
 ```
 
-To pause an inbox, set `status` to `paused`; set it back to `active` to
-resume. See [Pausing an inbox](/inboxes#pausing-an-inbox).
+To deactivate an inbox, set `status` to `deactivated`; set it back to
+`active` to reactivate it. To deactivate it later, set `deactivate_at`.
+See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
 
 `PATCH /v0/inboxes/{inbox_id}`
 
@@ -760,7 +1012,7 @@ Calendar is available in US production (`api.agentmail.to`) but not yet in EU pr
 |------|------|----------|-------------|
 | `--inbox-id` | `inboxesInboxId` | Yes |  |
 | `--event-id` | `CalendarEventId` | Yes |  |
-| `--mode` | `InstanceMutationMode` | No |  |
+| `--mode` | `InstanceMutationMode` | No | For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`. |
 | `--send-invites` | `boolean` | No | When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`. |
 | `--if-match` | `string` | No | The event's or date's current `etag`. Optional; makes the delete conditional; `*` matches any current version. |
 | `--idempotency-key` | `string` | No | 1 to 128 visible ASCII characters. Optional. Retrying a delete with the same key
@@ -955,7 +1207,7 @@ overwrite a response that arrived in the meantime.
   every date that has not been edited individually.
 - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
   and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
-  for a dated ID.
+  for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
 
 Once a date has started, its start can no longer change (409 `event_already_started`), but
 its end and status can; for a one-off or series UUID, send the unchanged `start` with the new
@@ -979,8 +1231,146 @@ Calendar is available in US production (`api.agentmail.to`) but not yet in EU pr
 |------|------|----------|-------------|
 | `--inbox-id` | `inboxesInboxId` | Yes |  |
 | `--event-id` | `CalendarEventId` | Yes |  |
-| `--mode` | `InstanceMutationMode` | No |  |
+| `--mode` | `InstanceMutationMode` | No | For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`. |
 | `--if-match` | `string` | No | The event's or date's current `etag`, from the latest read or write response. Optional; makes the update conditional; `*` matches any current version. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `agentmail inboxes credentials`
+
+#### `agentmail inboxes credentials assert`
+
+Sign In With Inbox Passkey
+
+`POST /v0/inboxes/{inbox_id}/credentials/assert`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials create`
+
+Create Inbox Credential
+
+`POST /v0/inboxes/{inbox_id}/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials delete`
+
+Delete Inbox Credential
+
+`DELETE /v0/inboxes/{inbox_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail inboxes credentials get`
+
+Get Inbox Credential
+
+`GET /v0/inboxes/{inbox_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail inboxes credentials list`
+
+List Inbox Credentials
+
+`GET /v0/inboxes/{inbox_id}/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `boolean` | No |  |
+| `--origin` | `string` | No |  |
+| `--rp-id` | `string` | No |  |
+| `--site` | `string` | No |  |
+| `--name` | `string` | No |  |
+
+#### `agentmail inboxes credentials proxy`
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+
+`POST /v0/inboxes/{inbox_id}/credentials/{credential_id}/proxy`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials register`
+
+Register Inbox Passkey
+
+`POST /v0/inboxes/{inbox_id}/credentials/register`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials retrieve`
+
+Retrieve Inbox Credential
+
+`POST /v0/inboxes/{inbox_id}/credentials/{credential_id}/retrieve`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials rotate`
+
+Rotate Inbox Credential
+
+`POST /v0/inboxes/{inbox_id}/credentials/{credential_id}/rotate`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials sign`
+
+Sign With Inbox Credential
+
+`POST /v0/inboxes/{inbox_id}/credentials/{credential_id}/sign`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials update`
+
+Update Inbox Credential
+
+`PATCH /v0/inboxes/{inbox_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
@@ -1231,6 +1621,61 @@ Requires the `file_read` permission.
 | `--limit` | `Limit` | No | Page size, 100 by default and at most 500. |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `boolean` | No | Path order, `true` by default. `false` lists in reverse. |
+
+---
+
+### `agentmail inboxes forwarding`
+
+#### `agentmail inboxes forwarding delete`
+
+Remove this inbox's own forwarding, so the inbox uses its pod's or the organization's forwarding
+again. Verified addresses stay verified. Returns `not_found` when the inbox sets no forwarding.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding delete --inbox-id <inbox_id>
+```
+
+`DELETE /v0/inboxes/{inbox_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+
+#### `agentmail inboxes forwarding get`
+
+Get the forwarding this inbox sets. When the inbox sets nothing, `destinations` is `null` and
+the inbox uses its pod's forwarding, or the organization's when the pod sets none.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding get --inbox-id <inbox_id>
+```
+
+`GET /v0/inboxes/{inbox_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+
+#### `agentmail inboxes forwarding update`
+
+Set the addresses this inbox forwards to. The list replaces the inbox's current one and any pod
+or organization list for this inbox; lists are never combined. Send an empty list to stop this
+inbox forwarding even when its pod or the organization forwards. An address that is not
+verified is saved but receives nothing until it is verified.
+
+**CLI:**
+```bash
+agentmail inboxes forwarding update --inbox-id <inbox_id> --destinations ops@example.com
+```
+
+`PUT /v0/inboxes/{inbox_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -1647,6 +2092,63 @@ by `period` must not exceed 1000 buckets.
 
 ---
 
+### `agentmail inboxes smart-labels`
+
+#### `agentmail inboxes smart-labels delete` `[PRE RELEASE]`
+
+Remove all of this inbox's smart labels, so it uses only its pod's and the organization's.
+Labels they already added stay on their messages. Succeeds when the inbox defines none. Needs an
+API key with `inbox_update`, in an organization that has completed agent verification. It
+doesn't need AgentMail Labs.
+
+**CLI:**
+```bash
+agentmail inboxes smart-labels delete --inbox-id <inbox_id>
+```
+
+`DELETE /v0/inboxes/{inbox_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+
+#### `agentmail inboxes smart-labels get` `[PRE RELEASE]`
+
+Get the smart labels this inbox defines, and in `inherited` its pod's and the organization's.
+The inbox uses all of them. An inbox's smart label replaces any pod or organization smart
+label of the same name, and `overridden` marks the inherited ones replaced.
+
+**CLI:**
+```bash
+agentmail inboxes smart-labels get --inbox-id <inbox_id>
+```
+
+`GET /v0/inboxes/{inbox_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+
+#### `agentmail inboxes smart-labels update` `[PRE RELEASE]`
+
+Set this inbox's smart labels. The list replaces the inbox's current one. Needs an API key with
+`inbox_update`, in an organization that has completed agent verification and is in AgentMail
+Labs.
+
+**CLI:**
+```bash
+agentmail inboxes smart-labels update --inbox-id <inbox_id> --json '{"smart_labels": [{"name": "pr-review", "description": "Is someone asking me to review a pull request?"}]}'
+```
+
+`PUT /v0/inboxes/{inbox_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `agentmail inboxes threads`
 
 #### `agentmail inboxes threads delete`
@@ -1926,6 +2428,23 @@ agentmail inboxes webhooks polling list --inbox-id <inbox_id>
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
+
+#### `agentmail inboxes webhooks polling update`
+
+Pause or resume a polling webhook created through this inbox route.
+
+**CLI:**
+```bash
+agentmail inboxes webhooks polling update --inbox-id <inbox_id> --webhook-id <webhook_id> --enabled=false
+```
+
+`PATCH /v0/inboxes/{inbox_id}/webhooks/polling/{webhook_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -2261,6 +2780,171 @@ agentmail pods api-keys update --pod-id <pod_id> --api-key-id <api_key_id> --nam
 
 ---
 
+### `agentmail pods audit-logs`
+
+#### `agentmail pods audit-logs list`
+
+Every create, update, and delete in the pod, with who made it, when, and which resources
+it applied to. Paging, ordering, and the 60-second delay on ascending reads work as in
+[List Audit Logs](/api-reference/audit-logs/list).
+
+Requires the `audit_log_read` permission. An organization-scoped key can read any pod; a
+pod-scoped key reads only its own. An inbox-scoped key gets a `403`.
+See [Audit Log](/audit-log).
+
+`GET /v0/pods/{pod_id}/audit-logs`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `Ascending` | No | Read oldest first. Use `true` to poll: the page ends 60 seconds before now, and
+`next_page_token` is always returned. |
+| `--after` | `After` | No | Return events stored at or after this time, in UTC. Without `after` or a
+`page_token`, an ascending read starts at the oldest event kept. |
+| `--before` | `Before` | No | Return events stored before this time, in UTC. Must be later than `after`. |
+
+---
+
+### `agentmail pods credentials`
+
+#### `agentmail pods credentials assert`
+
+Sign In With Pod Passkey
+
+`POST /v0/pods/{pod_id}/credentials/assert`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials create`
+
+Create Pod Credential
+
+`POST /v0/pods/{pod_id}/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials delete`
+
+Delete Pod Credential
+
+`DELETE /v0/pods/{pod_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail pods credentials get`
+
+Get Pod Credential
+
+`GET /v0/pods/{pod_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+
+#### `agentmail pods credentials list`
+
+List Pod Credentials
+
+`GET /v0/pods/{pod_id}/credentials`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `boolean` | No |  |
+| `--origin` | `string` | No |  |
+| `--rp-id` | `string` | No |  |
+| `--site` | `string` | No |  |
+| `--name` | `string` | No |  |
+
+#### `agentmail pods credentials proxy`
+
+Sends one request to the credential's API with its stored key added, and returns the API's whole answer as JSON.
+
+To stream the answer, or to call the API with its own SDK, use the stream route instead: see [Streaming API Calls With a Stored Key](https://docs.agentmail.to/proxy-stream).
+
+`POST /v0/pods/{pod_id}/credentials/{credential_id}/proxy`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials register`
+
+Register Pod Passkey
+
+`POST /v0/pods/{pod_id}/credentials/register`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials retrieve`
+
+Retrieve Pod Credential
+
+`POST /v0/pods/{pod_id}/credentials/{credential_id}/retrieve`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials rotate`
+
+Rotate Pod Credential
+
+`POST /v0/pods/{pod_id}/credentials/{credential_id}/rotate`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials sign`
+
+Sign With Pod Credential
+
+`POST /v0/pods/{pod_id}/credentials/{credential_id}/sign`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods credentials update`
+
+Update Pod Credential
+
+`PATCH /v0/pods/{pod_id}/credentials/{credential_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--credential-id` | `CredentialId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `agentmail pods domains`
 
 #### `agentmail pods domains create`
@@ -2418,6 +3102,62 @@ agentmail pods drafts list --pod-id <pod_id>
 
 ---
 
+### `agentmail pods forwarding`
+
+#### `agentmail pods forwarding delete`
+
+Remove this pod's own forwarding, so the pod uses the organization's forwarding again. Verified
+addresses stay verified. Returns `not_found` when the pod sets no forwarding.
+
+**CLI:**
+```bash
+agentmail pods forwarding delete --pod-id <pod_id>
+```
+
+`DELETE /v0/pods/{pod_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+
+#### `agentmail pods forwarding get`
+
+Get the forwarding this pod sets. Its inboxes that set no forwarding of their own use this
+list. When the pod sets nothing, `destinations` is `null` and the pod uses the organization's
+forwarding.
+
+**CLI:**
+```bash
+agentmail pods forwarding get --pod-id <pod_id>
+```
+
+`GET /v0/pods/{pod_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+
+#### `agentmail pods forwarding update`
+
+Set the addresses this pod forwards to. The list replaces the pod's current one and the
+organization's list for this pod; lists are never combined. Send an empty list to stop
+forwarding in this pod even when the organization forwards. An address that is not verified is
+saved but receives nothing until it is verified.
+
+**CLI:**
+```bash
+agentmail pods forwarding update --pod-id <pod_id> --destinations ops@example.com
+```
+
+`PUT /v0/pods/{pod_id}/forwarding`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `agentmail pods inboxes`
 
 #### `agentmail pods inboxes create`
@@ -2435,6 +3175,8 @@ agentmail pods inboxes create --pod-id <pod_id> --username myagent --domain exam
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 #### `agentmail pods inboxes delete`
+
+Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/pods/{pod_id}/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
 
 **CLI:**
 ```bash
@@ -2661,6 +3403,63 @@ buckets.
 | `--period` | `Period` | No |  |
 | `--limit` | `MetricLimit` | No |  |
 | `--descending` | `Descending` | No |  |
+
+---
+
+### `agentmail pods smart-labels`
+
+#### `agentmail pods smart-labels delete` `[PRE RELEASE]`
+
+Remove all of this pod's smart labels, so its inboxes use only the organization's and their
+own. Labels they already added stay on their messages. Succeeds when the pod defines none. Needs
+an organization- or pod-scoped API key with `pod_update`, in an organization that has completed
+agent verification. It doesn't need AgentMail Labs.
+
+**CLI:**
+```bash
+agentmail pods smart-labels delete --pod-id <pod_id>
+```
+
+`DELETE /v0/pods/{pod_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+
+#### `agentmail pods smart-labels get` `[PRE RELEASE]`
+
+Get the smart labels this pod defines, and in `inherited` the organization's. Every inbox in
+the pod uses both, unless the inbox defines a smart label with the same name. A pod's smart
+label replaces the organization's of the same name.
+
+**CLI:**
+```bash
+agentmail pods smart-labels get --pod-id <pod_id>
+```
+
+`GET /v0/pods/{pod_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+
+#### `agentmail pods smart-labels update` `[PRE RELEASE]`
+
+Set this pod's smart labels. The list replaces the pod's current one. Needs an organization-
+or pod-scoped API key with `pod_update`, in an organization that has completed agent verification and is in
+AgentMail Labs.
+
+**CLI:**
+```bash
+agentmail pods smart-labels update --pod-id <pod_id> --json '{"smart_labels": [{"name": "urgent", "description": "Is a customer blocked right now?", "threshold": 0.9}]}'
+```
+
+`PUT /v0/pods/{pod_id}/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -2944,6 +3743,71 @@ agentmail pods webhooks polling list --pod-id <pod_id>
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
 
+#### `agentmail pods webhooks polling update`
+
+Pause or resume a polling webhook created through this pod route.
+
+**CLI:**
+```bash
+agentmail pods webhooks polling update --pod-id <pod_id> --webhook-id <webhook_id> --enabled=false
+```
+
+`PATCH /v0/pods/{pod_id}/webhooks/polling/{webhook_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `agentmail smart-labels`
+
+#### `agentmail smart-labels delete` `[PRE RELEASE]`
+
+Remove all of the organization's smart labels. Labels they already added stay on their
+messages. Succeeds when the organization defines none. Needs an organization-scoped API key with
+`pod_update`, in an organization that has completed agent verification. It doesn't need AgentMail Labs, so an
+organization that left Labs can still remove them.
+
+**CLI:**
+```bash
+agentmail smart-labels delete
+```
+
+`DELETE /v0/smart-labels`
+
+#### `agentmail smart-labels get` `[PRE RELEASE]`
+
+Get the smart labels the organization defines. Every inbox in the organization uses them,
+unless its pod or the inbox defines a smart label with the same name. Needs an
+organization-scoped API key.
+
+**CLI:**
+```bash
+agentmail smart-labels get
+```
+
+`GET /v0/smart-labels`
+
+#### `agentmail smart-labels update` `[PRE RELEASE]`
+
+Set the organization's smart labels. The list replaces the current one. Needs an
+organization-scoped API key with `pod_update`, in an organization that has completed agent verification and is in
+AgentMail Labs.
+
+**CLI:**
+```bash
+agentmail smart-labels update --json '{"smart_labels": [{"name": "invoice", "description": "Is this an invoice or a receipt?"}]}'
+```
+
+`PUT /v0/smart-labels`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
 ---
 
 ### `agentmail threads`
@@ -3158,7 +4022,8 @@ Header values remain write-only.
 
 Creates a subscription the agent polls for events, and returns the `token` that reads it. Each
 organization, pod, and inbox holds at most 10 polling webhooks; a repeat create with the same
-`client_id` re-issues the token of the existing one instead of counting against that limit.
+`client_id` re-issues the token of the existing one instead of counting against that limit. While
+that one is disabled, the repeat create returns `409`: enable it first.
 
 **CLI:**
 ```bash
@@ -3218,6 +4083,23 @@ agentmail webhooks polling list
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
+
+#### `agentmail webhooks polling update`
+
+Pause or resume a polling webhook with `enabled`. Disabling stops handing out events and revokes the
+current token; the subscription, its event types and the events that arrive meanwhile are kept.
+
+**CLI:**
+```bash
+agentmail webhooks polling update --webhook-id <webhook_id> --enabled=false
+```
+
+`PATCH /v0/webhooks/polling/{webhook_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 

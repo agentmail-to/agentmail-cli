@@ -43,6 +43,7 @@ pub struct UpdateCalendarEventRequest {
     /// event) can send. Defaults to `false`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub send_invites: Option<bool>,
+    /// For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     #[serde(skip)]
     pub mode: Option<InstanceMutationMode>,
 }

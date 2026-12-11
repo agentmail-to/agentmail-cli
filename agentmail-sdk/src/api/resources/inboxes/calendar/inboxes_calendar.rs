@@ -460,6 +460,7 @@ impl CalendarClient {
     ///
     /// # Arguments
     ///
+    /// * `mode` - For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     /// * `send_invites` - When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
@@ -524,7 +525,7 @@ impl CalendarClient {
     /// every date that has not been edited individually.
     /// - **Dated ID (`<uuid>_<slot>`):** changes one date (`mode=single`, the default) or that date
     /// and every later date (`mode=future`). `all_day`, `timezone` and `recurrence` cannot be sent
-    /// for a dated ID.
+    /// for a dated ID. Including any of these fields returns `400`, even if the value is unchanged.
     ///
     /// Once a date has started, its start can no longer change (409 `event_already_started`), but
     /// its end and status can; for a one-off or series UUID, send the unchanged `start` with the new
@@ -544,6 +545,7 @@ impl CalendarClient {
     ///
     /// # Arguments
     ///
+    /// * `mode` - For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     /// * `options` - Additional request options such as headers, timeout, etc.
     ///
     /// # Returns

@@ -4,7 +4,7 @@ use super::*;
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct VerificationRecord {
-    /// The type of the DNS record.
+    /// The type of the DNS record. A `CAA` record is listed only when open tracking is on and the domain's CAA records restrict which certificate authorities may issue for it: add it next to the existing CAA records, not in place of them.
     pub r#type: RecordType,
     /// The name or host of the record.
     #[serde(default)]

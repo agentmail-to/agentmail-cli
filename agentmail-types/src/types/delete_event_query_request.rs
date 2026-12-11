@@ -5,6 +5,7 @@ use super::*;
 /// Query parameters for delete-event
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct DeleteEventQueryRequest {
+    /// For a dated ID, use `single` (default) for that occurrence or `future` for that occurrence and all later ones. Omit `mode` for a one-off or series UUID. Supplying it with a UUID returns `400`, even for `mode=single`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mode: Option<InstanceMutationMode>,
     /// When `true`, emails a cancellation (iCalendar `CANCEL`) to every attendee. Only the organizer can send. Defaults to `false`.

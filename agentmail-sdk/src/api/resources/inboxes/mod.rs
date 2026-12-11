@@ -8,18 +8,24 @@ pub mod api_keys;
 pub use api_keys::ApiKeysClient2;
 pub mod calendar;
 pub use calendar::CalendarClient;
+pub mod credentials;
+pub use credentials::CredentialsClient2;
 pub mod drafts;
 pub use drafts::DraftsClient2;
 pub mod events;
 pub use events::EventsClient;
 pub mod files;
 pub use files::FilesClient;
+pub mod forwarding;
+pub use forwarding::ForwardingClient2;
 pub mod lists;
 pub use lists::ListsClient2;
 pub mod messages;
 pub use messages::MessagesClient;
 pub mod metrics;
 pub use metrics::MetricsClient2;
+pub mod smart_labels;
+pub use smart_labels::SmartLabelsClient2;
 pub mod threads;
 pub use threads::ThreadsClient2;
 pub mod webhooks;
@@ -29,12 +35,15 @@ pub struct InboxesClient {
     pub accounts: AccountsClient2,
     pub api_keys: ApiKeysClient2,
     pub calendar: CalendarClient,
+    pub credentials: CredentialsClient2,
     pub drafts: DraftsClient2,
     pub events: EventsClient,
     pub files: FilesClient,
+    pub forwarding: ForwardingClient2,
     pub lists: ListsClient2,
     pub messages: MessagesClient,
     pub metrics: MetricsClient2,
+    pub smart_labels: SmartLabelsClient2,
     pub threads: ThreadsClient2,
     pub webhooks: WebhooksClient2,
 }
@@ -46,12 +55,15 @@ impl InboxesClient {
             accounts: AccountsClient2::new(config.clone())?,
             api_keys: ApiKeysClient2::new(config.clone())?,
             calendar: CalendarClient::new(config.clone())?,
+            credentials: CredentialsClient2::new(config.clone())?,
             drafts: DraftsClient2::new(config.clone())?,
             events: EventsClient::new(config.clone())?,
             files: FilesClient::new(config.clone())?,
+            forwarding: ForwardingClient2::new(config.clone())?,
             lists: ListsClient2::new(config.clone())?,
             messages: MessagesClient::new(config.clone())?,
             metrics: MetricsClient2::new(config.clone())?,
+            smart_labels: SmartLabelsClient2::new(config.clone())?,
             threads: ThreadsClient2::new(config.clone())?,
             webhooks: WebhooksClient2::new(config.clone())?,
         })
@@ -273,6 +285,8 @@ impl InboxesClient {
             .await
     }
 
+    /// Deletion is asynchronous. A `202` means it has started. While it runs, requests for this inbox return `409` `resource_deleting`. Poll `GET /v0/inboxes/{inbox_id}` until it returns `404`, then the address is free. If the inbox still has its own API keys, delete returns `409` `cannot_delete`: revoke those keys first.
+    ///
     /// **CLI:**
     /// ```bash
     /// agentmail inboxes delete --inbox-id <inbox_id>
@@ -325,8 +339,9 @@ impl InboxesClient {
     /// agentmail inboxes update --inbox-id <inbox_id> --display-name "Updated Name"
     /// ```
     ///
-    /// To pause an inbox, set `status` to `paused`; set it back to `active` to
-    /// resume. See [Pausing an inbox](/inboxes#pausing-an-inbox).
+    /// To deactivate an inbox, set `status` to `deactivated`; set it back to
+    /// `active` to reactivate it. To deactivate it later, set `deactivate_at`.
+    /// See [Deactivating an inbox](/inboxes#deactivating-an-inbox).
     ///
     /// # Arguments
     ///

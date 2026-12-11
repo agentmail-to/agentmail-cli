@@ -23,9 +23,18 @@ pub struct Domain {
     pub subdomains_enabled: SubdomainsEnabled,
     #[serde(default)]
     pub tracking_enabled: TrackingEnabled,
-    /// A list of DNS records required to verify the domain. Includes the apex
-    /// MX record unless `inbound_enabled` is false, and a wildcard MX record
-    /// (`*.<domain>`) when `subdomains_enabled` is true.
+    /// Present when `tracking_enabled` is true.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tracking_status: Option<TrackingStatus>,
+    /// Why open tracking is not (yet) VERIFIED, when known. `dns_records_missing` / `dns_records_invalid` point at the `link.<domain>` CNAME. `caa_blocked` means the domain's CAA records leave Amazon out: add the `CAA` record listed in `records`, and AgentMail retries the certificate on its own within a few minutes. `certificate_failed` means the certificate was refused; fix the DNS, then turn tracking off and back on. Absent when `tracking_status` is VERIFIED.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tracking_reason: Option<String>,
+    /// A list of DNS records for the domain. Includes the apex MX record unless
+    /// `inbound_enabled` is false, and a wildcard MX record (`*.<domain>`) when
+    /// `subdomains_enabled` is true. When `tracking_enabled` is true it also lists
+    /// the `link.<domain>` CNAME and, if the domain's CAA records restrict
+    /// issuance, a `CAA` record. Those two are for open tracking only: they
+    /// feed `tracking_status` and do not affect `status`.
     #[serde(default)]
     pub records: Vec<VerificationRecord>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -58,6 +67,8 @@ pub struct DomainBuilder {
     inbound_enabled: Option<InboundEnabled>,
     subdomains_enabled: Option<SubdomainsEnabled>,
     tracking_enabled: Option<TrackingEnabled>,
+    tracking_status: Option<TrackingStatus>,
+    tracking_reason: Option<String>,
     records: Option<Vec<VerificationRecord>>,
     client_id: Option<ClientId>,
     updated_at: Option<DateTime<FixedOffset>>,
@@ -110,6 +121,16 @@ impl DomainBuilder {
         self
     }
 
+    pub fn tracking_status(mut self, value: TrackingStatus) -> Self {
+        self.tracking_status = Some(value);
+        self
+    }
+
+    pub fn tracking_reason(mut self, value: impl Into<String>) -> Self {
+        self.tracking_reason = Some(value.into());
+        self
+    }
+
     pub fn records(mut self, value: Vec<VerificationRecord>) -> Self {
         self.records = Some(value);
         self
@@ -152,6 +173,8 @@ impl DomainBuilder {
             inbound_enabled: self.inbound_enabled,
             subdomains_enabled: self.subdomains_enabled.ok_or_else(|| BuildError::missing_field("subdomains_enabled"))?,
             tracking_enabled: self.tracking_enabled.ok_or_else(|| BuildError::missing_field("tracking_enabled"))?,
+            tracking_status: self.tracking_status,
+            tracking_reason: self.tracking_reason,
             records: self.records.ok_or_else(|| BuildError::missing_field("records"))?,
             client_id: self.client_id,
             updated_at: self.updated_at.ok_or_else(|| BuildError::missing_field("updated_at"))?,

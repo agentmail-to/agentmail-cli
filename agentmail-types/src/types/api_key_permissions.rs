@@ -99,6 +99,9 @@ pub struct ApiKeyPermissions {
     /// Read metrics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metrics_read: Option<bool>,
+    /// Reserved; not released yet.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audit_log_read: Option<bool>,
     /// Read API keys.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_key_read: Option<bool>,
@@ -165,6 +168,18 @@ pub struct ApiKeyPermissions {
     /// Reserved; not released yet.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_delete: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_read: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_create: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_update: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_delete: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_retrieve: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub credential_use: Option<bool>,
 }
 
 impl ApiKeyPermissions {
@@ -207,6 +222,7 @@ pub struct ApiKeyPermissionsBuilder {
     list_entry_create: Option<bool>,
     list_entry_delete: Option<bool>,
     metrics_read: Option<bool>,
+    audit_log_read: Option<bool>,
     api_key_read: Option<bool>,
     api_key_create: Option<bool>,
     api_key_update: Option<bool>,
@@ -228,6 +244,12 @@ pub struct ApiKeyPermissionsBuilder {
     file_create: Option<bool>,
     file_update: Option<bool>,
     file_delete: Option<bool>,
+    credential_read: Option<bool>,
+    credential_create: Option<bool>,
+    credential_update: Option<bool>,
+    credential_delete: Option<bool>,
+    credential_retrieve: Option<bool>,
+    credential_use: Option<bool>,
 }
 
 impl ApiKeyPermissionsBuilder {
@@ -386,6 +408,11 @@ impl ApiKeyPermissionsBuilder {
         self
     }
 
+    pub fn audit_log_read(mut self, value: bool) -> Self {
+        self.audit_log_read = Some(value);
+        self
+    }
+
     pub fn api_key_read(mut self, value: bool) -> Self {
         self.api_key_read = Some(value);
         self
@@ -491,6 +518,36 @@ impl ApiKeyPermissionsBuilder {
         self
     }
 
+    pub fn credential_read(mut self, value: bool) -> Self {
+        self.credential_read = Some(value);
+        self
+    }
+
+    pub fn credential_create(mut self, value: bool) -> Self {
+        self.credential_create = Some(value);
+        self
+    }
+
+    pub fn credential_update(mut self, value: bool) -> Self {
+        self.credential_update = Some(value);
+        self
+    }
+
+    pub fn credential_delete(mut self, value: bool) -> Self {
+        self.credential_delete = Some(value);
+        self
+    }
+
+    pub fn credential_retrieve(mut self, value: bool) -> Self {
+        self.credential_retrieve = Some(value);
+        self
+    }
+
+    pub fn credential_use(mut self, value: bool) -> Self {
+        self.credential_use = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ApiKeyPermissions`].
     pub fn build(self) -> Result<ApiKeyPermissions, BuildError> {
         Ok(ApiKeyPermissions {
@@ -525,6 +582,7 @@ impl ApiKeyPermissionsBuilder {
             list_entry_create: self.list_entry_create,
             list_entry_delete: self.list_entry_delete,
             metrics_read: self.metrics_read,
+            audit_log_read: self.audit_log_read,
             api_key_read: self.api_key_read,
             api_key_create: self.api_key_create,
             api_key_update: self.api_key_update,
@@ -546,6 +604,12 @@ impl ApiKeyPermissionsBuilder {
             file_create: self.file_create,
             file_update: self.file_update,
             file_delete: self.file_delete,
+            credential_read: self.credential_read,
+            credential_create: self.credential_create,
+            credential_update: self.credential_update,
+            credential_delete: self.credential_delete,
+            credential_retrieve: self.credential_retrieve,
+            credential_use: self.credential_use,
         })
     }
 }
