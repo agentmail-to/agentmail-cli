@@ -250,4 +250,67 @@ impl PollingClient {
             )
             .await
     }
+
+    /// Pause or resume a polling webhook created through this inbox route.
+    ///
+    /// **CLI:**
+    /// ```bash
+    /// agentmail inboxes webhooks polling update --inbox-id <inbox_id> --webhook-id <webhook_id> --enabled=false
+    /// ```
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .inboxes
+    ///         .webhooks
+    ///         .polling
+    ///         .update(
+    ///             &InboxesInboxID("inbox_id".to_string()),
+    ///             &WebhooksWebhookID("webhook_id".to_string()),
+    ///             &WebhooksUpdatePollingWebhookRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update(
+        &self,
+        inbox_id: &InboxesInboxId,
+        webhook_id: &WebhooksWebhookId,
+        request: &WebhooksUpdatePollingWebhookRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<WebhooksPollingWebhook, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!(
+                    "v0/inboxes/{}/webhooks/polling/{}",
+                    inbox_id.0, webhook_id.0
+                ),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
 }

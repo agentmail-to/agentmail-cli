@@ -8,6 +8,7 @@ pub enum RecordType {
     Txt,
     Cname,
     Mx,
+    Caa,
     /// This variant is used for forward compatibility.
     /// If the server sends a value not recognized by the current SDK version,
     /// it will be captured here with the raw string value.
@@ -19,6 +20,7 @@ impl Serialize for RecordType {
             Self::Txt => serializer.serialize_str("TXT"),
             Self::Cname => serializer.serialize_str("CNAME"),
             Self::Mx => serializer.serialize_str("MX"),
+            Self::Caa => serializer.serialize_str("CAA"),
             Self::__Unknown(val) => serializer.serialize_str(val),
         }
     }
@@ -31,6 +33,7 @@ impl<'de> Deserialize<'de> for RecordType {
             "TXT" => Ok(Self::Txt),
             "CNAME" => Ok(Self::Cname),
             "MX" => Ok(Self::Mx),
+            "CAA" => Ok(Self::Caa),
             _ => Ok(Self::__Unknown(value)),
         }
     }
@@ -42,6 +45,7 @@ impl fmt::Display for RecordType {
             Self::Txt => write!(f, "TXT"),
             Self::Cname => write!(f, "CNAME"),
             Self::Mx => write!(f, "MX"),
+            Self::Caa => write!(f, "CAA"),
             Self::__Unknown(val) => write!(f, "{}", val),
         }
     }

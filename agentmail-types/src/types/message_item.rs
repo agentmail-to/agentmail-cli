@@ -33,11 +33,17 @@ pub struct MessageItem {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calendar_event_id: Option<MessageCalendarEventId>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub track_opens: Option<MessageTrackOpens>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opened_at: Option<MessageOpenedAt>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub references: Option<MessageReferences>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub headers: Option<MessageHeaders>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub authentication_results: Option<MessageAuthenticationResults>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smart_label_scores: Option<MessageSmartLabelScores>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agent_armor: Option<AgentArmorResult>,
     #[serde(default)]
@@ -71,9 +77,12 @@ pub struct MessageItemBuilder {
     attachments: Option<MessageAttachments>,
     in_reply_to: Option<MessageInReplyTo>,
     calendar_event_id: Option<MessageCalendarEventId>,
+    track_opens: Option<MessageTrackOpens>,
+    opened_at: Option<MessageOpenedAt>,
     references: Option<MessageReferences>,
     headers: Option<MessageHeaders>,
     authentication_results: Option<MessageAuthenticationResults>,
+    smart_label_scores: Option<MessageSmartLabelScores>,
     agent_armor: Option<AgentArmorResult>,
     size: Option<MessageSize>,
     updated_at: Option<MessageUpdatedAt>,
@@ -151,6 +160,16 @@ impl MessageItemBuilder {
         self
     }
 
+    pub fn track_opens(mut self, value: MessageTrackOpens) -> Self {
+        self.track_opens = Some(value);
+        self
+    }
+
+    pub fn opened_at(mut self, value: MessageOpenedAt) -> Self {
+        self.opened_at = Some(value);
+        self
+    }
+
     pub fn references(mut self, value: MessageReferences) -> Self {
         self.references = Some(value);
         self
@@ -163,6 +182,11 @@ impl MessageItemBuilder {
 
     pub fn authentication_results(mut self, value: MessageAuthenticationResults) -> Self {
         self.authentication_results = Some(value);
+        self
+    }
+
+    pub fn smart_label_scores(mut self, value: MessageSmartLabelScores) -> Self {
+        self.smart_label_scores = Some(value);
         self
     }
 
@@ -214,9 +238,12 @@ impl MessageItemBuilder {
             attachments: self.attachments,
             in_reply_to: self.in_reply_to,
             calendar_event_id: self.calendar_event_id,
+            track_opens: self.track_opens,
+            opened_at: self.opened_at,
             references: self.references,
             headers: self.headers,
             authentication_results: self.authentication_results,
+            smart_label_scores: self.smart_label_scores,
             agent_armor: self.agent_armor,
             size: self.size.ok_or_else(|| BuildError::missing_field("size"))?,
             updated_at: self.updated_at.ok_or_else(|| BuildError::missing_field("updated_at"))?,

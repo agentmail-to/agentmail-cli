@@ -75,7 +75,8 @@ impl PollingClient3 {
 
     /// Creates a subscription the agent polls for events, and returns the `token` that reads it. Each
     /// organization, pod, and inbox holds at most 10 polling webhooks; a repeat create with the same
-    /// `client_id` re-issues the token of the existing one instead of counting against that limit.
+    /// `client_id` re-issues the token of the existing one instead of counting against that limit. While
+    /// that one is disabled, the repeat create returns `409`: enable it first.
     ///
     /// **CLI:**
     /// ```bash
@@ -229,6 +230,64 @@ impl PollingClient3 {
                 Method::DELETE,
                 &format!("v0/webhooks/polling/{}", webhook_id.0),
                 None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Pause or resume a polling webhook with `enabled`. Disabling stops handing out events and revokes the
+    /// current token; the subscription, its event types and the events that arrive meanwhile are kept.
+    ///
+    /// **CLI:**
+    /// ```bash
+    /// agentmail webhooks polling update --webhook-id <webhook_id> --enabled=false
+    /// ```
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .webhooks
+    ///         .polling
+    ///         .update(
+    ///             &WebhooksWebhookID("webhook_id".to_string()),
+    ///             &WebhooksUpdatePollingWebhookRequest {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn update(
+        &self,
+        webhook_id: &WebhooksWebhookId,
+        request: &WebhooksUpdatePollingWebhookRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<WebhooksPollingWebhook, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!("v0/webhooks/polling/{}", webhook_id.0),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
                 options,
             )

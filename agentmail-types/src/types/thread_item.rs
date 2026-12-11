@@ -10,6 +10,8 @@ pub struct ThreadItem {
     pub thread_id: ThreadId,
     #[serde(default)]
     pub labels: ThreadLabels,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub smart_labels: Option<ThreadSmartLabels>,
     #[serde(default)]
     pub timestamp: ThreadTimestamp,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -50,6 +52,7 @@ pub struct ThreadItemBuilder {
     inbox_id: Option<InboxesInboxId>,
     thread_id: Option<ThreadId>,
     labels: Option<ThreadLabels>,
+    smart_labels: Option<ThreadSmartLabels>,
     timestamp: Option<ThreadTimestamp>,
     received_timestamp: Option<ThreadReceivedTimestamp>,
     sent_timestamp: Option<ThreadSentTimestamp>,
@@ -78,6 +81,11 @@ impl ThreadItemBuilder {
 
     pub fn labels(mut self, value: ThreadLabels) -> Self {
         self.labels = Some(value);
+        self
+    }
+
+    pub fn smart_labels(mut self, value: ThreadSmartLabels) -> Self {
+        self.smart_labels = Some(value);
         self
     }
 
@@ -164,6 +172,7 @@ impl ThreadItemBuilder {
             inbox_id: self.inbox_id.ok_or_else(|| BuildError::missing_field("inbox_id"))?,
             thread_id: self.thread_id.ok_or_else(|| BuildError::missing_field("thread_id"))?,
             labels: self.labels.ok_or_else(|| BuildError::missing_field("labels"))?,
+            smart_labels: self.smart_labels,
             timestamp: self.timestamp.ok_or_else(|| BuildError::missing_field("timestamp"))?,
             received_timestamp: self.received_timestamp,
             sent_timestamp: self.sent_timestamp,

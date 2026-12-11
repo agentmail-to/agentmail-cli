@@ -25,6 +25,10 @@ pub struct WebhooksPollingWebhook {
     /// list of inboxes it receives events for; see `inbox_ids`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub inbox_id: Option<String>,
+    /// Whether the subscription hands out events. A disabled one keeps the events that arrive and has no
+    /// working token until it is enabled again; see Update Polling Webhook.
+    #[serde(default)]
+    pub enabled: bool,
     /// Time at which the subscription was last updated.
     #[serde(default)]
     #[serde(with = "crate::core::flexible_datetime::offset")]
@@ -51,6 +55,7 @@ pub struct WebhooksPollingWebhookBuilder {
     inbox_ids: Option<InboxIds>,
     pod_id: Option<String>,
     inbox_id: Option<String>,
+    enabled: Option<bool>,
     updated_at: Option<DateTime<FixedOffset>>,
     created_at: Option<DateTime<FixedOffset>>,
 }
@@ -91,6 +96,11 @@ impl WebhooksPollingWebhookBuilder {
         self
     }
 
+    pub fn enabled(mut self, value: bool) -> Self {
+        self.enabled = Some(value);
+        self
+    }
+
     pub fn updated_at(mut self, value: DateTime<FixedOffset>) -> Self {
         self.updated_at = Some(value);
         self
@@ -106,6 +116,7 @@ impl WebhooksPollingWebhookBuilder {
     /// - [`webhook_id`](WebhooksPollingWebhookBuilder::webhook_id)
     /// - [`client_id`](WebhooksPollingWebhookBuilder::client_id)
     /// - [`event_types`](WebhooksPollingWebhookBuilder::event_types)
+    /// - [`enabled`](WebhooksPollingWebhookBuilder::enabled)
     /// - [`updated_at`](WebhooksPollingWebhookBuilder::updated_at)
     /// - [`created_at`](WebhooksPollingWebhookBuilder::created_at)
     pub fn build(self) -> Result<WebhooksPollingWebhook, BuildError> {
@@ -117,6 +128,7 @@ impl WebhooksPollingWebhookBuilder {
             inbox_ids: self.inbox_ids,
             pod_id: self.pod_id,
             inbox_id: self.inbox_id,
+            enabled: self.enabled.ok_or_else(|| BuildError::missing_field("enabled"))?,
             updated_at: self.updated_at.ok_or_else(|| BuildError::missing_field("updated_at"))?,
             created_at: self.created_at.ok_or_else(|| BuildError::missing_field("created_at"))?,
         })
