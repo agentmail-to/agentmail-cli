@@ -5,7 +5,7 @@ use super::*;
 /// Query parameters for search
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct PodsInboxesSearchQueryRequest {
-    /// Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters.
+    /// Address, display name or client ID to search for. Must be 2 to 256 characters.
     #[serde(default)]
     pub q: String,
     #[serde(skip_serializing_if = "Option::is_none")]

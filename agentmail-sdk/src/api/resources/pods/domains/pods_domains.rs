@@ -129,6 +129,56 @@ impl DomainsClient2 {
             .await
     }
 
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .pods
+    ///         .domains
+    ///         .search(
+    ///             &PodsPodID("pod_id".to_string()),
+    ///             &PodsDomainsSearchQueryRequest {
+    ///                 q: "q".to_string(),
+    ///                 limit: None,
+    ///                 page_token: None,
+    ///                 include_organization: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn search(
+        &self,
+        pod_id: &PodsPodId,
+        request: &PodsDomainsSearchQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ListDomainsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("v0/pods/{}/domains/search", pod_id.0),
+                None,
+                QueryBuilder::new()
+                    .string("q", request.q.clone())
+                    .serialize("limit", request.limit.clone())
+                    .serialize("page_token", request.page_token.clone())
+                    .serialize("include_organization", request.include_organization.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
     /// **CLI:**
     /// ```bash
     /// agentmail pods domains get --pod-id <pod_id> --domain-id <domain_id>

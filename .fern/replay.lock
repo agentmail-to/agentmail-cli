@@ -84,14 +84,20 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-cli-generator: 0.38.10
-current_generation: a40629a73014cefd60d3c2de917f536c005b9da5
+  - commit_sha: 28a543e917333b9d2b1f82118d92d0bb4bbe5242
+    tree_hash: ac0a63cda2ade43117a25ec037ba4783cfdc252e
+    timestamp: 2026-12-22T20:57:17.978Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-cli-generator: 0.38.10
+current_generation: 28a543e917333b9d2b1f82118d92d0bb4bbe5242
 patches:
   - id: patch-bf63549e
     content_hash: sha256:cb4ef53036379fd6fa9a9211df838f67ac349de4968940b090e72f178ab59ffe
     original_commit: bf63549e7496ac12b1eb30eabb248d34ea1d642a
     original_message: "chore: restore .fernignore, defer windows npm package"
     original_author: Harry Du <shangrandu@gmail.com>
-    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
+    base_generation: 28a543e917333b9d2b1f82118d92d0bb4bbe5242
     files:
       - .github/workflows/ci.yml
     patch_content: |
@@ -500,17 +506,18 @@ patches:
                       npm publish --access public
                     fi
                   fi
+    user_owned: true
   - id: patch-b8e6ac9c
     content_hash: sha256:195470313130aabd9365ea53116e216f0e89c6e85aaa13345d2ae37cabed0737
     original_commit: b8e6ac9c944a75ed4263a558811a73d9f3a0730b
     original_message: Patch Rustls advisory in CLI dependency lock
     original_author: shalim786 <shabanhalim@gmail.com>
-    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
+    base_generation: 28a543e917333b9d2b1f82118d92d0bb4bbe5242
     files:
       - Cargo.lock
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 691e72b..349e5d5 100644
+      index 03a32b8..af034a6 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -483,7 +483,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1068,7 +1075,7 @@ patches:
 
         [[package]]
         name = "agentmail-cli"
-        version = "1.10.4"
+        version = "1.10.5"
         dependencies = [
          "agentmail_sdk",
          "anyhow",
@@ -3865,12 +3872,13 @@ patches:
          "thiserror 1.0.69",
          "tokio",
         ]
+    user_owned: true
   - id: patch-975ba84e
     content_hash: sha256:5989b318541920af8c48f1441e2a17ef469bbe66aa9ffd83eefd5de15cfd05fa
     original_commit: 975ba84eef2331f121d27331caa916c767139cab
     original_message: Build aarch64-apple-darwin releases on macos-latest
     original_author: duharry0915 <shangrandu@gmail.com>
-    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
+    base_generation: 28a543e917333b9d2b1f82118d92d0bb4bbe5242
     files:
       - dist-workspace.toml
     patch_content: |
@@ -3934,6 +3942,7 @@ patches:
         # builds darwin on macos-latest too.
         [dist.github-custom-runners]
         aarch64-apple-darwin = "macos-latest"
+    user_owned: true
 dismissals:
   - patch_id: patch-9c5e5935
     original_commit: 9c5e593522dcc9eaf98056966c8259239c329da3
