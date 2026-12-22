@@ -11,6 +11,7 @@
 //! - **Apps**
 //! - **AuditLogs**
 //! - **Auth**
+//! - **Browsers**
 //! - **Credentials**
 //! - **Domains**
 //! - **Drafts**
@@ -29,6 +30,7 @@ pub mod api_keys;
 pub mod apps;
 pub mod audit_logs;
 pub mod auth;
+pub mod browsers;
 pub mod credentials;
 pub mod domains;
 pub mod drafts;
@@ -52,6 +54,7 @@ pub struct ApiClient {
     pub apps: AppsClient,
     pub audit_logs: AuditLogsClient,
     pub auth: AuthClient,
+    pub browsers: BrowsersClient,
     pub credentials: CredentialsClient,
     pub domains: DomainsClient,
     pub drafts: DraftsClient,
@@ -76,6 +79,7 @@ impl ApiClient {
             apps: AppsClient::new(config.clone())?,
             audit_logs: AuditLogsClient::new(config.clone())?,
             auth: AuthClient::new(config.clone())?,
+            browsers: BrowsersClient::new(config.clone())?,
             credentials: CredentialsClient::new(config.clone())?,
             domains: DomainsClient::new(config.clone())?,
             drafts: DraftsClient::new(config.clone())?,
@@ -95,6 +99,7 @@ pub use api_keys::ApiKeysClient;
 pub use apps::AppsClient;
 pub use audit_logs::AuditLogsClient;
 pub use auth::AuthClient;
+pub use browsers::BrowsersClient;
 pub use credentials::CredentialsClient;
 pub use domains::DomainsClient;
 pub use drafts::DraftsClient;

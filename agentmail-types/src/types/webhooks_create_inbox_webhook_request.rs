@@ -13,6 +13,8 @@ pub struct WebhooksCreateInboxWebhookRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub client_id: Option<WebhooksClientId>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<WebhooksWebhookDescription>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub headers: Option<WebhooksWebhookHeaders>,
 }
 
@@ -28,6 +30,7 @@ pub struct WebhooksCreateInboxWebhookRequestBuilder {
     url: Option<WebhooksUrl>,
     event_types: Option<WebhooksCreateWebhookEventTypes>,
     client_id: Option<WebhooksClientId>,
+    description: Option<WebhooksWebhookDescription>,
     headers: Option<WebhooksWebhookHeaders>,
 }
 
@@ -47,6 +50,11 @@ impl WebhooksCreateInboxWebhookRequestBuilder {
         self
     }
 
+    pub fn description(mut self, value: WebhooksWebhookDescription) -> Self {
+        self.description = Some(value);
+        self
+    }
+
     pub fn headers(mut self, value: WebhooksWebhookHeaders) -> Self {
         self.headers = Some(value);
         self
@@ -61,6 +69,7 @@ impl WebhooksCreateInboxWebhookRequestBuilder {
             url: self.url.ok_or_else(|| BuildError::missing_field("url"))?,
             event_types: self.event_types.ok_or_else(|| BuildError::missing_field("event_types"))?,
             client_id: self.client_id,
+            description: self.description,
             headers: self.headers,
         })
     }

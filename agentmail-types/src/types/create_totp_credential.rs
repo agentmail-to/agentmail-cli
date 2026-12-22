@@ -9,7 +9,7 @@ pub struct CreateTotpCredential {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<CredentialKey>,
     #[serde(default)]
-    pub origin: CredentialOrigin,
+    pub origins: Vec<CredentialOrigin>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub seed: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -31,7 +31,7 @@ impl CreateTotpCredential {
 pub struct CreateTotpCredentialBuilder {
     name: Option<CredentialName>,
     key: Option<CredentialKey>,
-    origin: Option<CredentialOrigin>,
+    origins: Option<Vec<CredentialOrigin>>,
     seed: Option<String>,
     otpauth_uri: Option<String>,
     totp: Option<TotpSettings>,
@@ -49,8 +49,8 @@ impl CreateTotpCredentialBuilder {
         self
     }
 
-    pub fn origin(mut self, value: CredentialOrigin) -> Self {
-        self.origin = Some(value);
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
         self
     }
 
@@ -76,12 +76,12 @@ impl CreateTotpCredentialBuilder {
 
     /// Consumes the builder and constructs a [`CreateTotpCredential`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`origin`](CreateTotpCredentialBuilder::origin)
+    /// - [`origins`](CreateTotpCredentialBuilder::origins)
     pub fn build(self) -> Result<CreateTotpCredential, BuildError> {
         Ok(CreateTotpCredential {
             name: self.name,
             key: self.key,
-            origin: self.origin.ok_or_else(|| BuildError::missing_field("origin"))?,
+            origins: self.origins.ok_or_else(|| BuildError::missing_field("origins"))?,
             seed: self.seed,
             otpauth_uri: self.otpauth_uri,
             totp: self.totp,

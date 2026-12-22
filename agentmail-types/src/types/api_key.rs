@@ -11,6 +11,8 @@ pub enum ApiKey {
         Bearer {
             #[serde(default)]
             api_key_id: ApiKeyId,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            client_id: Option<ApiKeyClientId>,
             #[serde(default)]
             prefix: Prefix,
             #[serde(default)]
@@ -47,31 +49,35 @@ pub enum ApiKey {
 
 impl ApiKey {
     pub fn bearer(api_key_id: ApiKeyId, prefix: Prefix, name: Name, created_at: CreatedAt, updated_at: UpdatedAt) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id: None, inbox_id: None, used_at: None, permissions: None, created_at, updated_at, expires_at: None }
+        Self::Bearer { api_key_id, client_id: None, prefix, name, pod_id: None, inbox_id: None, used_at: None, permissions: None, created_at, updated_at, expires_at: None }
     }
 
     pub fn public_key(data: PublicKeyCredential) -> Self {
         Self::PublicKey { data }
     }
 
-    pub fn bearer_with_pod_id(api_key_id: ApiKeyId, prefix: Prefix, name: Name, pod_id: PodScopeId, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id: Some(pod_id), inbox_id, used_at, permissions, created_at, updated_at, expires_at }
+    pub fn bearer_with_client_id(api_key_id: ApiKeyId, client_id: ApiKeyClientId, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
+        Self::Bearer { api_key_id, client_id: Some(client_id), prefix, name, pod_id, inbox_id, used_at, permissions, created_at, updated_at, expires_at }
     }
 
-    pub fn bearer_with_inbox_id(api_key_id: ApiKeyId, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: InboxScopeId, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id, inbox_id: Some(inbox_id), used_at, permissions, created_at, updated_at, expires_at }
+    pub fn bearer_with_pod_id(api_key_id: ApiKeyId, client_id: Option<ApiKeyClientId>, prefix: Prefix, name: Name, pod_id: PodScopeId, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
+        Self::Bearer { api_key_id, client_id, prefix, name, pod_id: Some(pod_id), inbox_id, used_at, permissions, created_at, updated_at, expires_at }
     }
 
-    pub fn bearer_with_used_at(api_key_id: ApiKeyId, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: UsedAt, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id, inbox_id, used_at: Some(used_at), permissions, created_at, updated_at, expires_at }
+    pub fn bearer_with_inbox_id(api_key_id: ApiKeyId, client_id: Option<ApiKeyClientId>, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: InboxScopeId, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
+        Self::Bearer { api_key_id, client_id, prefix, name, pod_id, inbox_id: Some(inbox_id), used_at, permissions, created_at, updated_at, expires_at }
     }
 
-    pub fn bearer_with_permissions(api_key_id: ApiKeyId, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: ApiKeyPermissions, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id, inbox_id, used_at, permissions: Some(permissions), created_at, updated_at, expires_at }
+    pub fn bearer_with_used_at(api_key_id: ApiKeyId, client_id: Option<ApiKeyClientId>, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: UsedAt, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
+        Self::Bearer { api_key_id, client_id, prefix, name, pod_id, inbox_id, used_at: Some(used_at), permissions, created_at, updated_at, expires_at }
     }
 
-    pub fn bearer_with_expires_at(api_key_id: ApiKeyId, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: ExpiresAt) -> Self {
-        Self::Bearer { api_key_id, prefix, name, pod_id, inbox_id, used_at, permissions, created_at, updated_at, expires_at: Some(expires_at) }
+    pub fn bearer_with_permissions(api_key_id: ApiKeyId, client_id: Option<ApiKeyClientId>, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: ApiKeyPermissions, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: Option<ExpiresAt>) -> Self {
+        Self::Bearer { api_key_id, client_id, prefix, name, pod_id, inbox_id, used_at, permissions: Some(permissions), created_at, updated_at, expires_at }
+    }
+
+    pub fn bearer_with_expires_at(api_key_id: ApiKeyId, client_id: Option<ApiKeyClientId>, prefix: Prefix, name: Name, pod_id: Option<PodScopeId>, inbox_id: Option<InboxScopeId>, used_at: Option<UsedAt>, permissions: Option<ApiKeyPermissions>, created_at: CreatedAt, updated_at: UpdatedAt, expires_at: ExpiresAt) -> Self {
+        Self::Bearer { api_key_id, client_id, prefix, name, pod_id, inbox_id, used_at, permissions, created_at, updated_at, expires_at: Some(expires_at) }
     }
 
     pub fn unknown(value: serde_json::Value) -> Self {

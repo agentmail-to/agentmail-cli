@@ -66,6 +66,7 @@ impl DomainsClient2 {
                     .serialize("limit", request.limit.clone())
                     .serialize("page_token", request.page_token.clone())
                     .serialize("ascending", request.ascending.clone())
+                    .serialize("include_organization", request.include_organization.clone())
                     .build(),
                 options,
             )

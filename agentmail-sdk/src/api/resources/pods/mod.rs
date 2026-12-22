@@ -8,6 +8,8 @@ pub mod api_keys;
 pub use api_keys::ApiKeysClient3;
 pub mod audit_logs;
 pub use audit_logs::AuditLogsClient2;
+pub mod browsers;
+pub use browsers::BrowsersClient3;
 pub mod credentials;
 pub use credentials::CredentialsClient3;
 pub mod domains;
@@ -33,6 +35,7 @@ pub struct PodsClient {
     pub accounts: AccountsClient3,
     pub api_keys: ApiKeysClient3,
     pub audit_logs: AuditLogsClient2,
+    pub browsers: BrowsersClient3,
     pub credentials: CredentialsClient3,
     pub domains: DomainsClient2,
     pub drafts: DraftsClient3,
@@ -52,6 +55,7 @@ impl PodsClient {
             accounts: AccountsClient3::new(config.clone())?,
             api_keys: ApiKeysClient3::new(config.clone())?,
             audit_logs: AuditLogsClient2::new(config.clone())?,
+            browsers: BrowsersClient3::new(config.clone())?,
             credentials: CredentialsClient3::new(config.clone())?,
             domains: DomainsClient2::new(config.clone())?,
             drafts: DraftsClient3::new(config.clone())?,

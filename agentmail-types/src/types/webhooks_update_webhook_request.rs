@@ -20,6 +20,12 @@ pub struct WebhooksUpdateWebhookRequest {
     /// Inbox IDs to unsubscribe from the webhook.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remove_inbox_ids: Option<InboxIds>,
+    /// New URL to deliver events to. The webhook keeps its ID and signing secret.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub url: Option<WebhooksUrl>,
+    /// New description of the webhook. Send `null` to remove it.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<WebhooksWebhookDescription>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub event_types: Option<WebhooksUpdateWebhookEventTypes>,
     /// Set to true to re-enable a webhook that was disabled after repeated failed deliveries, or false
@@ -46,6 +52,8 @@ pub struct WebhooksUpdateWebhookRequestBuilder {
     remove_pod_ids: Option<PodIds>,
     add_inbox_ids: Option<InboxIds>,
     remove_inbox_ids: Option<InboxIds>,
+    url: Option<WebhooksUrl>,
+    description: Option<WebhooksWebhookDescription>,
     event_types: Option<WebhooksUpdateWebhookEventTypes>,
     enabled: Option<bool>,
 }
@@ -71,6 +79,16 @@ impl WebhooksUpdateWebhookRequestBuilder {
         self
     }
 
+    pub fn url(mut self, value: WebhooksUrl) -> Self {
+        self.url = Some(value);
+        self
+    }
+
+    pub fn description(mut self, value: WebhooksWebhookDescription) -> Self {
+        self.description = Some(value);
+        self
+    }
+
     pub fn event_types(mut self, value: WebhooksUpdateWebhookEventTypes) -> Self {
         self.event_types = Some(value);
         self
@@ -88,6 +106,8 @@ impl WebhooksUpdateWebhookRequestBuilder {
             remove_pod_ids: self.remove_pod_ids,
             add_inbox_ids: self.add_inbox_ids,
             remove_inbox_ids: self.remove_inbox_ids,
+            url: self.url,
+            description: self.description,
             event_types: self.event_types,
             enabled: self.enabled,
         })
