@@ -6,6 +6,8 @@ pub mod accounts;
 pub use accounts::AccountsClient2;
 pub mod api_keys;
 pub use api_keys::ApiKeysClient2;
+pub mod browsers;
+pub use browsers::BrowsersClient2;
 pub mod calendar;
 pub use calendar::CalendarClient;
 pub mod credentials;
@@ -34,6 +36,7 @@ pub struct InboxesClient {
     pub http_client: HttpClient,
     pub accounts: AccountsClient2,
     pub api_keys: ApiKeysClient2,
+    pub browsers: BrowsersClient2,
     pub calendar: CalendarClient,
     pub credentials: CredentialsClient2,
     pub drafts: DraftsClient2,
@@ -54,6 +57,7 @@ impl InboxesClient {
             http_client: HttpClient::new(config.clone())?,
             accounts: AccountsClient2::new(config.clone())?,
             api_keys: ApiKeysClient2::new(config.clone())?,
+            browsers: BrowsersClient2::new(config.clone())?,
             calendar: CalendarClient::new(config.clone())?,
             credentials: CredentialsClient2::new(config.clone())?,
             drafts: DraftsClient2::new(config.clone())?,

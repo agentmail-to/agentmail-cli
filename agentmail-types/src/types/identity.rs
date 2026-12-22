@@ -2,7 +2,7 @@ pub use crate::prelude::*;
 #[allow(unused_imports)]
 use super::*;
 
-/// Identity and scope of the authenticated credential.
+/// Identity, scope, and effective permissions of the authenticated credential.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash)]
 pub struct Identity {
     pub scope_type: ScopeType,
@@ -21,6 +21,9 @@ pub struct Identity {
     /// ID of the API key used to authenticate. Absent for JWT and proxy credentials.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub api_key_id: Option<String>,
+    /// Granted API permission names after scope and policy restrictions apply. An empty list means no API permissions are granted.
+    #[serde(default)]
+    pub permissions: Vec<String>,
 }
 
 impl Identity {
@@ -38,6 +41,7 @@ pub struct IdentityBuilder {
     pod_id: Option<String>,
     inbox_id: Option<String>,
     api_key_id: Option<String>,
+    permissions: Option<Vec<String>>,
 }
 
 impl IdentityBuilder {
@@ -71,11 +75,17 @@ impl IdentityBuilder {
         self
     }
 
+    pub fn permissions(mut self, value: Vec<String>) -> Self {
+        self.permissions = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`Identity`].
     /// This method will fail if any of the following fields are not set:
     /// - [`scope_type`](IdentityBuilder::scope_type)
     /// - [`scope_id`](IdentityBuilder::scope_id)
     /// - [`organization_id`](IdentityBuilder::organization_id)
+    /// - [`permissions`](IdentityBuilder::permissions)
     pub fn build(self) -> Result<Identity, BuildError> {
         Ok(Identity {
             scope_type: self.scope_type.ok_or_else(|| BuildError::missing_field("scope_type"))?,
@@ -84,6 +94,7 @@ impl IdentityBuilder {
             pod_id: self.pod_id,
             inbox_id: self.inbox_id,
             api_key_id: self.api_key_id,
+            permissions: self.permissions.ok_or_else(|| BuildError::missing_field("permissions"))?,
         })
     }
 }

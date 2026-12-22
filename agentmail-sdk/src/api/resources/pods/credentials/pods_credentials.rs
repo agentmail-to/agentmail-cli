@@ -82,7 +82,7 @@ impl CredentialsClient3 {
     ///             &PodsPodID("pod_id".to_string()),
     ///             &CreateCredentialRequest::CreateCredentialRequestZero(CreateCredentialRequestZero {
     ///                 create_password_credential_fields: CreatePasswordCredential {
-    ///                     origin: CredentialOrigin("origin".to_string()),
+    ///                     origins: vec![CredentialOrigin("origins".to_string())],
     ///                     user: PasswordUser {
     ///                         name: "name".to_string(),
     ///                         ..Default::default()
@@ -108,6 +108,54 @@ impl CredentialsClient3 {
                 &format!("v0/pods/{}/credentials", pod_id.0),
                 Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
                 None,
+                options,
+            )
+            .await
+    }
+
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .pods
+    ///         .credentials
+    ///         .search(
+    ///             &PodsPodID("pod_id".to_string()),
+    ///             &PodsCredentialsSearchQueryRequest {
+    ///                 q: "q".to_string(),
+    ///                 limit: None,
+    ///                 page_token: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn search(
+        &self,
+        pod_id: &PodsPodId,
+        request: &PodsCredentialsSearchQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ListCredentialsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                &format!("v0/pods/{}/credentials/search", pod_id.0),
+                None,
+                QueryBuilder::new()
+                    .string("q", request.q.clone())
+                    .serialize("limit", request.limit.clone())
+                    .serialize("page_token", request.page_token.clone())
+                    .build(),
                 options,
             )
             .await

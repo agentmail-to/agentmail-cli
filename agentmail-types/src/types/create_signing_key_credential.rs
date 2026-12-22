@@ -8,6 +8,8 @@ pub struct CreateSigningKeyCredential {
     pub name: Option<CredentialName>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<CredentialKey>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origins: Option<Vec<CredentialOrigin>>,
     pub algorithm: SigningAlgorithm,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub private_key: Option<String>,
@@ -26,6 +28,7 @@ impl CreateSigningKeyCredential {
 pub struct CreateSigningKeyCredentialBuilder {
     name: Option<CredentialName>,
     key: Option<CredentialKey>,
+    origins: Option<Vec<CredentialOrigin>>,
     algorithm: Option<SigningAlgorithm>,
     private_key: Option<String>,
     expires_at: Option<CredentialExpiresAt>,
@@ -39,6 +42,11 @@ impl CreateSigningKeyCredentialBuilder {
 
     pub fn key(mut self, value: CredentialKey) -> Self {
         self.key = Some(value);
+        self
+    }
+
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
         self
     }
 
@@ -64,6 +72,7 @@ impl CreateSigningKeyCredentialBuilder {
         Ok(CreateSigningKeyCredential {
             name: self.name,
             key: self.key,
+            origins: self.origins,
             algorithm: self.algorithm.ok_or_else(|| BuildError::missing_field("algorithm"))?,
             private_key: self.private_key,
             expires_at: self.expires_at,

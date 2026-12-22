@@ -411,4 +411,62 @@ impl WebhooksClient3 {
             )
             .await
     }
+
+    /// Replace the pod-scoped webhook's signing secret and return the webhook with the new one.
+    /// The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+    ///
+    /// # Arguments
+    ///
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .pods
+    ///         .webhooks
+    ///         .rotate_secret(
+    ///             &PodsPodID("pod_id".to_string()),
+    ///             &WebhooksWebhookID("webhook_id".to_string()),
+    ///             &WebhooksRotateWebhookSecretOptions {
+    ///                 ..Default::default()
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn rotate_secret(
+        &self,
+        pod_id: &PodsPodId,
+        webhook_id: &WebhooksWebhookId,
+        request: &WebhooksRotateWebhookSecretOptions,
+        options: Option<RequestOptions>,
+    ) -> Result<WebhooksWebhook, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!(
+                    "v0/pods/{}/webhooks/{}/rotate-secret",
+                    pod_id.0, webhook_id.0
+                ),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
 }

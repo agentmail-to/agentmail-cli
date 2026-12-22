@@ -12,6 +12,8 @@ pub struct CreateBearerApiKeyRequest {
     #[serde(flatten)]
     pub api_key_mutable_fields_fields: ApiKeyMutableFields,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_id: Option<ApiKeyClientId>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<ExpiresAt>,
 }
 
@@ -25,12 +27,18 @@ impl CreateBearerApiKeyRequest {
 #[non_exhaustive]
 pub struct CreateBearerApiKeyRequestBuilder {
     api_key_mutable_fields_fields: Option<ApiKeyMutableFields>,
+    client_id: Option<ApiKeyClientId>,
     expires_at: Option<ExpiresAt>,
 }
 
 impl CreateBearerApiKeyRequestBuilder {
     pub fn api_key_mutable_fields_fields(mut self, value: ApiKeyMutableFields) -> Self {
         self.api_key_mutable_fields_fields = Some(value);
+        self
+    }
+
+    pub fn client_id(mut self, value: ApiKeyClientId) -> Self {
+        self.client_id = Some(value);
         self
     }
 
@@ -45,6 +53,7 @@ impl CreateBearerApiKeyRequestBuilder {
     pub fn build(self) -> Result<CreateBearerApiKeyRequest, BuildError> {
         Ok(CreateBearerApiKeyRequest {
             api_key_mutable_fields_fields: self.api_key_mutable_fields_fields.ok_or_else(|| BuildError::missing_field("api_key_mutable_fields_fields"))?,
+            client_id: self.client_id,
             expires_at: self.expires_at,
         })
     }

@@ -5,6 +5,12 @@ use super::*;
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
 pub struct UpdateCredentialRequest {
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub origins: Option<Vec<CredentialOrigin>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub add_origins: Option<Vec<CredentialOrigin>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remove_origins: Option<Vec<CredentialOrigin>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<CredentialName>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user: Option<UpdateCredentialUser>,
@@ -25,6 +31,9 @@ impl UpdateCredentialRequest {
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
 pub struct UpdateCredentialRequestBuilder {
+    origins: Option<Vec<CredentialOrigin>>,
+    add_origins: Option<Vec<CredentialOrigin>>,
+    remove_origins: Option<Vec<CredentialOrigin>>,
     name: Option<CredentialName>,
     user: Option<UpdateCredentialUser>,
     rp: Option<UpdateCredentialRp>,
@@ -33,6 +42,21 @@ pub struct UpdateCredentialRequestBuilder {
 }
 
 impl UpdateCredentialRequestBuilder {
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
+        self
+    }
+
+    pub fn add_origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.add_origins = Some(value);
+        self
+    }
+
+    pub fn remove_origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.remove_origins = Some(value);
+        self
+    }
+
     pub fn name(mut self, value: CredentialName) -> Self {
         self.name = Some(value);
         self
@@ -61,6 +85,9 @@ impl UpdateCredentialRequestBuilder {
     /// Consumes the builder and constructs a [`UpdateCredentialRequest`].
     pub fn build(self) -> Result<UpdateCredentialRequest, BuildError> {
         Ok(UpdateCredentialRequest {
+            origins: self.origins,
+            add_origins: self.add_origins,
+            remove_origins: self.remove_origins,
             name: self.name,
             user: self.user,
             rp: self.rp,

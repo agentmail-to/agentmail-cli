@@ -9,7 +9,7 @@ pub struct CreatePasswordCredential {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<CredentialKey>,
     #[serde(default)]
-    pub origin: CredentialOrigin,
+    pub origins: Vec<CredentialOrigin>,
     #[serde(default)]
     pub user: PasswordUser,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -29,7 +29,7 @@ impl CreatePasswordCredential {
 pub struct CreatePasswordCredentialBuilder {
     name: Option<CredentialName>,
     key: Option<CredentialKey>,
-    origin: Option<CredentialOrigin>,
+    origins: Option<Vec<CredentialOrigin>>,
     user: Option<PasswordUser>,
     password: Option<String>,
     expires_at: Option<CredentialExpiresAt>,
@@ -46,8 +46,8 @@ impl CreatePasswordCredentialBuilder {
         self
     }
 
-    pub fn origin(mut self, value: CredentialOrigin) -> Self {
-        self.origin = Some(value);
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
         self
     }
 
@@ -68,13 +68,13 @@ impl CreatePasswordCredentialBuilder {
 
     /// Consumes the builder and constructs a [`CreatePasswordCredential`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`origin`](CreatePasswordCredentialBuilder::origin)
+    /// - [`origins`](CreatePasswordCredentialBuilder::origins)
     /// - [`user`](CreatePasswordCredentialBuilder::user)
     pub fn build(self) -> Result<CreatePasswordCredential, BuildError> {
         Ok(CreatePasswordCredential {
             name: self.name,
             key: self.key,
-            origin: self.origin.ok_or_else(|| BuildError::missing_field("origin"))?,
+            origins: self.origins.ok_or_else(|| BuildError::missing_field("origins"))?,
             user: self.user.ok_or_else(|| BuildError::missing_field("user"))?,
             password: self.password,
             expires_at: self.expires_at,
