@@ -78,7 +78,13 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-cli-generator: 0.38.10
-current_generation: bd774601151f9c8a375e20bc0001b4ff337677ca
+  - commit_sha: a40629a73014cefd60d3c2de917f536c005b9da5
+    tree_hash: 89ae128b21039008f5b656f7015a5236b7fe43ae
+    timestamp: 2026-12-22T07:40:48.101Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-cli-generator: 0.38.10
+current_generation: a40629a73014cefd60d3c2de917f536c005b9da5
 patches:
   - id: patch-bf63549e
     content_hash: sha256:a660ef1be2e6211b2d9aee152022a339ffd879d56f0e8b0b557ce0fb5e4d9b5c
@@ -3939,7 +3945,7 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: resolving
+    status: unresolved
   - id: patch-9c5e5935
     content_hash: sha256:4028d9dcd63eeec99dcff572323eea21bca92f35bc501bb4e37976dfd5bcd38c
     original_commit: 9c5e593522dcc9eaf98056966c8259239c329da3
@@ -7731,18 +7737,18 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: resolving
+    status: unresolved
   - id: patch-b8e6ac9c
     content_hash: sha256:7b5ffd347432b98c7f07d951adc1c88407de456422cecedb103e7f1c8f5fcba2
     original_commit: b8e6ac9c944a75ed4263a558811a73d9f3a0730b
     original_message: Patch Rustls advisory in CLI dependency lock
     original_author: shalim786 <shabanhalim@gmail.com>
-    base_generation: bd774601151f9c8a375e20bc0001b4ff337677ca
+    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
     files:
       - Cargo.lock
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 5d3f326..56e9181 100644
+      index 691e72b..1509d5f 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -8,6 +8,81 @@ version = "2.0.1"
@@ -8431,7 +8437,7 @@ patches:
 
         [[package]]
         name = "agentmail-cli"
-        version = "1.10.3"
+        version = "1.10.4"
         dependencies = [
          "agentmail_sdk",
          "anyhow",
@@ -11201,19 +11207,20 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+    user_owned: true
   - id: patch-975ba84e
     content_hash: sha256:d221bae7bbd0c710cb36d9587f1c018a6221dc14269675bcbd5243deb1f259ae
     original_commit: 975ba84eef2331f121d27331caa916c767139cab
     original_message: Build aarch64-apple-darwin releases on macos-latest
     original_author: duharry0915 <shangrandu@gmail.com>
-    base_generation: bd774601151f9c8a375e20bc0001b4ff337677ca
+    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
     files:
       - Cargo.lock
       - Cargo.toml
       - dist-workspace.toml
     patch_content: |
       diff --git a/Cargo.lock b/Cargo.lock
-      index 5d3f326..56e9181 100644
+      index 691e72b..1509d5f 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -8,6 +8,81 @@ version = "2.0.1"
@@ -11917,7 +11924,7 @@ patches:
 
         [[package]]
         name = "agentmail-cli"
-        version = "1.10.3"
+        version = "1.10.4"
         dependencies = [
          "agentmail_sdk",
          "anyhow",
@@ -14690,7 +14697,7 @@ patches:
       Cargo.toml: |
         [package]
         name = "agentmail-cli"
-        version = "1.10.3"
+        version = "1.10.4"
         edition = "2021"
         description = "Command-line interface for the AgentMail API. Send, receive, reply, and manage threaded email conversations from your terminal."
         license = "MIT"
@@ -14885,3 +14892,4 @@ patches:
         # builds darwin on macos-latest too.
         [dist.github-custom-runners]
         aarch64-apple-darwin = "macos-latest"
+    user_owned: true
