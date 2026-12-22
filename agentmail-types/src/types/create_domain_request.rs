@@ -6,6 +6,8 @@ use super::*;
 pub struct CreateDomainRequest {
     #[serde(default)]
     pub domain: DomainName,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_id: Option<ClientId>,
     /// Allow registration when the domain already has Google Workspace MX records.
     /// Defaults to false; registration otherwise returns 422 when a conflicting
     /// provider is detected.
@@ -34,6 +36,7 @@ impl CreateDomainRequest {
 #[non_exhaustive]
 pub struct CreateDomainRequestBuilder {
     domain: Option<DomainName>,
+    client_id: Option<ClientId>,
     allow_conflicting_provider: Option<bool>,
     feedback_enabled: Option<FeedbackEnabled>,
     inbound_enabled: Option<InboundEnabled>,
@@ -44,6 +47,11 @@ pub struct CreateDomainRequestBuilder {
 impl CreateDomainRequestBuilder {
     pub fn domain(mut self, value: DomainName) -> Self {
         self.domain = Some(value);
+        self
+    }
+
+    pub fn client_id(mut self, value: ClientId) -> Self {
+        self.client_id = Some(value);
         self
     }
 
@@ -78,6 +86,7 @@ impl CreateDomainRequestBuilder {
     pub fn build(self) -> Result<CreateDomainRequest, BuildError> {
         Ok(CreateDomainRequest {
             domain: self.domain.ok_or_else(|| BuildError::missing_field("domain"))?,
+            client_id: self.client_id,
             allow_conflicting_provider: self.allow_conflicting_provider,
             feedback_enabled: self.feedback_enabled,
             inbound_enabled: self.inbound_enabled,

@@ -649,6 +649,19 @@ agentmail domains list
 | `--ascending` | `Ascending` | No |  |
 | `--include-organization` | `IncludeOrganization` | No |  |
 
+#### `agentmail domains search`
+
+Search Domains
+
+`GET /v0/domains/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--include-organization` | `IncludeOrganization` | No |  |
+
 #### `agentmail domains update`
 
 **CLI:**
@@ -885,10 +898,9 @@ agentmail inboxes list
 
 #### `agentmail inboxes search`
 
-Searches inboxes in the organization by address or display name, ranked
-by relevance. Each word in the query matches the start of a word in the
-address or display name, so `sup` matches `support@example.com` but
-`port` does not. An exact address match always ranks first. `limit`
+Searches inboxes in the organization by address, display name or client ID.
+Address and display name match word prefixes. Client IDs match any
+substring, ignoring case. Exact addresses rank first. `limit`
 cannot exceed 100. A page can be empty and still carry a
 `next_page_token`; keep paging until the token is absent.
 
@@ -896,7 +908,7 @@ cannot exceed 100. A page can be empty and still carry a
 
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
-| `--q` | `string` | Yes | Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters. |
+| `--q` | `string` | Yes | Address, display name or client ID to search for. Must be 2 to 256 characters. |
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 
@@ -2832,6 +2844,18 @@ agentmail pods list
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
 
+#### `agentmail pods search`
+
+Search Pods
+
+`GET /v0/pods/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+
 ---
 
 ### `agentmail pods accounts`
@@ -3230,6 +3254,20 @@ agentmail pods domains list --pod-id <pod_id>
 | `--ascending` | `Ascending` | No |  |
 | `--include-organization` | `IncludeOrganization` | No |  |
 
+#### `agentmail pods domains search`
+
+Search Domains
+
+`GET /v0/pods/{pod_id}/domains/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--include-organization` | `IncludeOrganization` | No |  |
+
 #### `agentmail pods domains update`
 
 **CLI:**
@@ -3433,10 +3471,9 @@ agentmail pods inboxes list --pod-id <pod_id>
 
 #### `agentmail pods inboxes search`
 
-Searches inboxes in the pod by address or display name, ranked by
-relevance. Each word in the query matches the start of a word in the
-address or display name, so `sup` matches `support@example.com` but
-`port` does not. An exact address match always ranks first. `limit`
+Searches inboxes in the pod by address, display name or client ID.
+Address and display name match word prefixes. Client IDs match any
+substring, ignoring case. Exact addresses rank first. `limit`
 cannot exceed 100. A page can be empty and still carry a
 `next_page_token`; keep paging until the token is absent.
 
@@ -3445,7 +3482,7 @@ cannot exceed 100. A page can be empty and still carry a
 | Flag | Type | Required | Description |
 |------|------|----------|-------------|
 | `--pod-id` | `podsPodId` | Yes |  |
-| `--q` | `string` | Yes | Address or display name to search for. Matches word prefixes. Must be 2 to 256 characters. |
+| `--q` | `string` | Yes | Address, display name or client ID to search for. Must be 2 to 256 characters. |
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 

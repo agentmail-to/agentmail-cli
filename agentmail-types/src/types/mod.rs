@@ -5,7 +5,7 @@
 //!
 //! ## Type Categories
 //!
-//! - **Request/Response Types**: 218 types for API operations
+//! - **Request/Response Types**: 221 types for API operations
 //! - **Model Types**: 439 types for data representation
 
 pub mod limit;
@@ -601,6 +601,7 @@ pub mod webhooks_create_polling_webhook_request;
 pub mod inboxes_list_query_request;
 pub mod inboxes_search_query_request;
 pub mod pods_list_query_request;
+pub mod pods_search_query_request;
 pub mod webhooks_list_query_request;
 pub mod accounts_list_query_request;
 pub mod api_keys_list_query_request;
@@ -612,6 +613,7 @@ pub mod browsers_list_query_request;
 pub mod credentials_list_query_request;
 pub mod credentials_search_query_request;
 pub mod domains_list_query_request;
+pub mod domains_search_query_request;
 pub mod drafts_list_query_request;
 pub mod lists_list_query_request;
 pub mod metrics_query_events_query_request;
@@ -652,6 +654,7 @@ pub mod pods_browsers_list_query_request;
 pub mod pods_credentials_list_query_request;
 pub mod pods_credentials_search_query_request;
 pub mod pods_domains_list_query_request;
+pub mod pods_domains_search_query_request;
 pub mod pods_drafts_list_query_request;
 pub mod pods_inboxes_list_query_request;
 pub mod pods_inboxes_search_query_request;
@@ -1259,6 +1262,7 @@ pub use webhooks_create_polling_webhook_request::WebhooksCreatePollingWebhookReq
 pub use inboxes_list_query_request::InboxesListQueryRequest;
 pub use inboxes_search_query_request::InboxesSearchQueryRequest;
 pub use pods_list_query_request::PodsListQueryRequest;
+pub use pods_search_query_request::PodsSearchQueryRequest;
 pub use webhooks_list_query_request::WebhooksListQueryRequest;
 pub use accounts_list_query_request::AccountsListQueryRequest;
 pub use api_keys_list_query_request::ApiKeysListQueryRequest;
@@ -1270,6 +1274,7 @@ pub use browsers_list_query_request::BrowsersListQueryRequest;
 pub use credentials_list_query_request::CredentialsListQueryRequest;
 pub use credentials_search_query_request::CredentialsSearchQueryRequest;
 pub use domains_list_query_request::DomainsListQueryRequest;
+pub use domains_search_query_request::DomainsSearchQueryRequest;
 pub use drafts_list_query_request::DraftsListQueryRequest;
 pub use lists_list_query_request::ListsListQueryRequest;
 pub use metrics_query_events_query_request::MetricsQueryEventsQueryRequest;
@@ -1310,6 +1315,7 @@ pub use pods_browsers_list_query_request::PodsBrowsersListQueryRequest;
 pub use pods_credentials_list_query_request::PodsCredentialsListQueryRequest;
 pub use pods_credentials_search_query_request::PodsCredentialsSearchQueryRequest;
 pub use pods_domains_list_query_request::PodsDomainsListQueryRequest;
+pub use pods_domains_search_query_request::PodsDomainsSearchQueryRequest;
 pub use pods_drafts_list_query_request::PodsDraftsListQueryRequest;
 pub use pods_inboxes_list_query_request::PodsInboxesListQueryRequest;
 pub use pods_inboxes_search_query_request::PodsInboxesSearchQueryRequest;

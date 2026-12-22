@@ -177,6 +177,51 @@ impl PodsClient {
             .await
     }
 
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .pods
+    ///         .search(
+    ///             &PodsSearchQueryRequest {
+    ///                 q: "q".to_string(),
+    ///                 limit: None,
+    ///                 page_token: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn search(
+        &self,
+        request: &PodsSearchQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<PodsListPodsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "v0/pods/search",
+                None,
+                QueryBuilder::new()
+                    .string("q", request.q.clone())
+                    .serialize("limit", request.limit.clone())
+                    .serialize("page_token", request.page_token.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
     /// **CLI:**
     /// ```bash
     /// agentmail pods get --pod-id <pod_id>

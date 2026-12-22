@@ -123,6 +123,53 @@ impl DomainsClient {
             .await
     }
 
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use agentmail_sdk::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = AgentmailClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .domains
+    ///         .search(
+    ///             &DomainsSearchQueryRequest {
+    ///                 q: "q".to_string(),
+    ///                 limit: None,
+    ///                 page_token: None,
+    ///                 include_organization: None,
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn search(
+        &self,
+        request: &DomainsSearchQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ListDomainsResponse, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::GET,
+                "v0/domains/search",
+                None,
+                QueryBuilder::new()
+                    .string("q", request.q.clone())
+                    .serialize("limit", request.limit.clone())
+                    .serialize("page_token", request.page_token.clone())
+                    .serialize("include_organization", request.include_organization.clone())
+                    .build(),
+                options,
+            )
+            .await
+    }
+
     /// **CLI:**
     /// ```bash
     /// agentmail domains get --domain-id <domain_id>
