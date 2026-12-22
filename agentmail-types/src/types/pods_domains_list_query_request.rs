@@ -11,6 +11,8 @@ pub struct PodsDomainsListQueryRequest {
     pub page_token: Option<PageToken>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ascending: Option<Ascending>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_organization: Option<IncludeOrganization>,
 }
 
 impl PodsDomainsListQueryRequest {
@@ -25,6 +27,7 @@ pub struct PodsDomainsListQueryRequestBuilder {
     limit: Option<Limit>,
     page_token: Option<PageToken>,
     ascending: Option<Ascending>,
+    include_organization: Option<IncludeOrganization>,
 }
 
 impl PodsDomainsListQueryRequestBuilder {
@@ -43,12 +46,18 @@ impl PodsDomainsListQueryRequestBuilder {
         self
     }
 
+    pub fn include_organization(mut self, value: IncludeOrganization) -> Self {
+        self.include_organization = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`PodsDomainsListQueryRequest`].
     pub fn build(self) -> Result<PodsDomainsListQueryRequest, BuildError> {
         Ok(PodsDomainsListQueryRequest {
             limit: self.limit,
             page_token: self.page_token,
             ascending: self.ascending,
+            include_organization: self.include_organization,
         })
     }
 }

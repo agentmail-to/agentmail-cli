@@ -12,7 +12,7 @@ pub struct WebhooksListWebhooksResponse {
     pub next_page_token: Option<PageToken>,
     /// Ordered by `created_at` descending.
     #[serde(default)]
-    pub webhooks: Vec<WebhooksWebhook>,
+    pub webhooks: Vec<WebhooksWebhookItem>,
 }
 
 impl WebhooksListWebhooksResponse {
@@ -27,7 +27,7 @@ pub struct WebhooksListWebhooksResponseBuilder {
     count: Option<Count>,
     limit: Option<Limit>,
     next_page_token: Option<PageToken>,
-    webhooks: Option<Vec<WebhooksWebhook>>,
+    webhooks: Option<Vec<WebhooksWebhookItem>>,
 }
 
 impl WebhooksListWebhooksResponseBuilder {
@@ -46,7 +46,7 @@ impl WebhooksListWebhooksResponseBuilder {
         self
     }
 
-    pub fn webhooks(mut self, value: Vec<WebhooksWebhook>) -> Self {
+    pub fn webhooks(mut self, value: Vec<WebhooksWebhookItem>) -> Self {
         self.webhooks = Some(value);
         self
     }

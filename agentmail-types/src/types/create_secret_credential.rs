@@ -9,7 +9,7 @@ pub struct CreateSecretCredential {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub key: Option<CredentialKey>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub origin: Option<CredentialOrigin>,
+    pub origins: Option<Vec<CredentialOrigin>>,
     #[serde(default)]
     pub value: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -27,7 +27,7 @@ impl CreateSecretCredential {
 pub struct CreateSecretCredentialBuilder {
     name: Option<CredentialName>,
     key: Option<CredentialKey>,
-    origin: Option<CredentialOrigin>,
+    origins: Option<Vec<CredentialOrigin>>,
     value: Option<String>,
     expires_at: Option<CredentialExpiresAt>,
 }
@@ -43,8 +43,8 @@ impl CreateSecretCredentialBuilder {
         self
     }
 
-    pub fn origin(mut self, value: CredentialOrigin) -> Self {
-        self.origin = Some(value);
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
         self
     }
 
@@ -65,7 +65,7 @@ impl CreateSecretCredentialBuilder {
         Ok(CreateSecretCredential {
             name: self.name,
             key: self.key,
-            origin: self.origin,
+            origins: self.origins,
             value: self.value.ok_or_else(|| BuildError::missing_field("value"))?,
             expires_at: self.expires_at,
         })

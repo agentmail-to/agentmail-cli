@@ -11,9 +11,9 @@ pub mod resources;
 
 pub use resources::{
     AccountsClient, AgentClient, ApiClient, ApiKeysClient, AppsClient, AuditLogsClient, AuthClient,
-    CredentialsClient, DomainsClient, DraftsClient, ForwardingClient, InboxesClient, ListsClient,
-    MetricsClient, OrganizationsClient, PodsClient, SmartLabelsClient, ThreadsClient,
-    WebhooksClient,
+    BrowsersClient, CredentialsClient, DomainsClient, DraftsClient, ForwardingClient,
+    InboxesClient, ListsClient, MetricsClient, OrganizationsClient, PodsClient, SmartLabelsClient,
+    ThreadsClient, WebhooksClient,
 };
 
 pub use agentmail_types::*;

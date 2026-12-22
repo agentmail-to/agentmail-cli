@@ -180,6 +180,12 @@ pub struct ApiKeyPermissions {
     pub credential_retrieve: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential_use: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub browser_read: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub browser_create: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub browser_update: Option<bool>,
 }
 
 impl ApiKeyPermissions {
@@ -250,6 +256,9 @@ pub struct ApiKeyPermissionsBuilder {
     credential_delete: Option<bool>,
     credential_retrieve: Option<bool>,
     credential_use: Option<bool>,
+    browser_read: Option<bool>,
+    browser_create: Option<bool>,
+    browser_update: Option<bool>,
 }
 
 impl ApiKeyPermissionsBuilder {
@@ -548,6 +557,21 @@ impl ApiKeyPermissionsBuilder {
         self
     }
 
+    pub fn browser_read(mut self, value: bool) -> Self {
+        self.browser_read = Some(value);
+        self
+    }
+
+    pub fn browser_create(mut self, value: bool) -> Self {
+        self.browser_create = Some(value);
+        self
+    }
+
+    pub fn browser_update(mut self, value: bool) -> Self {
+        self.browser_update = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`ApiKeyPermissions`].
     pub fn build(self) -> Result<ApiKeyPermissions, BuildError> {
         Ok(ApiKeyPermissions {
@@ -610,6 +634,9 @@ impl ApiKeyPermissionsBuilder {
             credential_delete: self.credential_delete,
             credential_retrieve: self.credential_retrieve,
             credential_use: self.credential_use,
+            browser_read: self.browser_read,
+            browser_create: self.browser_create,
+            browser_update: self.browser_update,
         })
     }
 }

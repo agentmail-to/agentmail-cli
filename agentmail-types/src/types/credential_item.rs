@@ -17,8 +17,8 @@ pub struct CredentialItem {
     pub r#type: CredentialType,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub name: Option<CredentialName>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub origin: Option<CredentialOrigin>,
+    #[serde(default)]
+    pub origins: Vec<CredentialOrigin>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub user: Option<CredentialUser>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -53,7 +53,7 @@ pub struct CredentialItemBuilder {
     key: Option<CredentialKey>,
     r#type: Option<CredentialType>,
     name: Option<CredentialName>,
-    origin: Option<CredentialOrigin>,
+    origins: Option<Vec<CredentialOrigin>>,
     user: Option<CredentialUser>,
     rp: Option<CredentialRp>,
     totp: Option<TotpSettings>,
@@ -99,8 +99,8 @@ impl CredentialItemBuilder {
         self
     }
 
-    pub fn origin(mut self, value: CredentialOrigin) -> Self {
-        self.origin = Some(value);
+    pub fn origins(mut self, value: Vec<CredentialOrigin>) -> Self {
+        self.origins = Some(value);
         self
     }
 
@@ -144,6 +144,7 @@ impl CredentialItemBuilder {
     /// - [`credential_id`](CredentialItemBuilder::credential_id)
     /// - [`organization_id`](CredentialItemBuilder::organization_id)
     /// - [`r#type`](CredentialItemBuilder::r#type)
+    /// - [`origins`](CredentialItemBuilder::origins)
     /// - [`created_at`](CredentialItemBuilder::created_at)
     /// - [`updated_at`](CredentialItemBuilder::updated_at)
     pub fn build(self) -> Result<CredentialItem, BuildError> {
@@ -155,7 +156,7 @@ impl CredentialItemBuilder {
             key: self.key,
             r#type: self.r#type.ok_or_else(|| BuildError::missing_field("r#type"))?,
             name: self.name,
-            origin: self.origin,
+            origins: self.origins.ok_or_else(|| BuildError::missing_field("origins"))?,
             user: self.user,
             rp: self.rp,
             totp: self.totp,

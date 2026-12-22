@@ -6,6 +6,8 @@ use super::*;
 pub struct CreateApiKeyResponse {
     #[serde(default)]
     pub api_key_id: ApiKeyId,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub client_id: Option<ApiKeyClientId>,
     /// API key.
     #[serde(default)]
     pub api_key: String,
@@ -35,6 +37,7 @@ impl CreateApiKeyResponse {
 #[non_exhaustive]
 pub struct CreateApiKeyResponseBuilder {
     api_key_id: Option<ApiKeyId>,
+    client_id: Option<ApiKeyClientId>,
     api_key: Option<String>,
     prefix: Option<Prefix>,
     name: Option<Name>,
@@ -48,6 +51,11 @@ pub struct CreateApiKeyResponseBuilder {
 impl CreateApiKeyResponseBuilder {
     pub fn api_key_id(mut self, value: ApiKeyId) -> Self {
         self.api_key_id = Some(value);
+        self
+    }
+
+    pub fn client_id(mut self, value: ApiKeyClientId) -> Self {
+        self.client_id = Some(value);
         self
     }
 
@@ -101,6 +109,7 @@ impl CreateApiKeyResponseBuilder {
     pub fn build(self) -> Result<CreateApiKeyResponse, BuildError> {
         Ok(CreateApiKeyResponse {
             api_key_id: self.api_key_id.ok_or_else(|| BuildError::missing_field("api_key_id"))?,
+            client_id: self.client_id,
             api_key: self.api_key.ok_or_else(|| BuildError::missing_field("api_key"))?,
             prefix: self.prefix.ok_or_else(|| BuildError::missing_field("prefix"))?,
             name: self.name.ok_or_else(|| BuildError::missing_field("name"))?,

@@ -10,6 +10,7 @@ Full command reference for `agentmail`.
 - [`agentmail apps`](#agentmail-apps)
 - [`agentmail audit-logs`](#agentmail-audit-logs)
 - [`agentmail auth`](#agentmail-auth)
+- [`agentmail browsers`](#agentmail-browsers)
 - [`agentmail credentials`](#agentmail-credentials)
 - [`agentmail domains`](#agentmail-domains)
 - [`agentmail drafts`](#agentmail-drafts)
@@ -17,6 +18,7 @@ Full command reference for `agentmail`.
 - [`agentmail inboxes`](#agentmail-inboxes)
 - [`agentmail inboxes accounts`](#agentmail-inboxes-accounts)
 - [`agentmail inboxes api-keys`](#agentmail-inboxes-api-keys)
+- [`agentmail inboxes browsers`](#agentmail-inboxes-browsers)
 - [`agentmail inboxes calendar`](#agentmail-inboxes-calendar)
 - [`agentmail inboxes credentials`](#agentmail-inboxes-credentials)
 - [`agentmail inboxes drafts`](#agentmail-inboxes-drafts)
@@ -37,6 +39,7 @@ Full command reference for `agentmail`.
 - [`agentmail pods accounts`](#agentmail-pods-accounts)
 - [`agentmail pods api-keys`](#agentmail-pods-api-keys)
 - [`agentmail pods audit-logs`](#agentmail-pods-audit-logs)
+- [`agentmail pods browsers`](#agentmail-pods-browsers)
 - [`agentmail pods credentials`](#agentmail-pods-credentials)
 - [`agentmail pods domains`](#agentmail-pods-domains)
 - [`agentmail pods drafts`](#agentmail-pods-drafts)
@@ -187,7 +190,9 @@ agentmail agent verify --otp-code 123456
 #### `agentmail api-keys create`
 
 Creates a bearer key, or registers a public key when the body carries
-`public_key`. The route selects the scope. Bearer secrets are returned once.
+`public_key`. The route selects the scope. Bearer secrets are returned once,
+so a bearer create with a `client_id` already in use returns `409` instead
+of the existing key.
 
 **CLI:**
 ```bash
@@ -366,7 +371,7 @@ See [Audit Log](/audit-log).
 
 #### `agentmail auth me`
 
-Returns the identity and scope of the authenticated credential. Useful when a client holds a pod-scoped or inbox-scoped API key and needs to discover the parent organization, pod, or inbox without prior knowledge.
+Returns the identity, scope, and effective permissions of the authenticated credential. Use it to discover which organization, pod, or inbox the credential belongs to and what it can do.
 
 **CLI:**
 ```bash
@@ -374,6 +379,54 @@ agentmail auth me
 ```
 
 `GET /v0/auth/me`
+
+---
+
+### `agentmail browsers`
+
+#### `agentmail browsers create`
+
+Create Browser
+
+`POST /v0/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail browsers get`
+
+Get Browser
+
+`GET /v0/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--browser-id` | `BrowserId` | Yes |  |
+
+#### `agentmail browsers list`
+
+List Browsers
+
+`GET /v0/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `Ascending` | No |  |
+| `--status` | `BrowserStatus[]` | No |  |
+
+#### `agentmail browsers update`
+
+Stop Browser
+
+`PATCH /v0/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--browser-id` | `BrowserId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
 
@@ -480,6 +533,18 @@ Rotate Credential
 | `--credential-id` | `CredentialId` | Yes |  |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
+#### `agentmail credentials search`
+
+Search Credentials
+
+`GET /v0/credentials/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+
 #### `agentmail credentials sign`
 
 Sign With Credential
@@ -582,6 +647,7 @@ agentmail domains list
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
+| `--include-organization` | `IncludeOrganization` | No |  |
 
 #### `agentmail domains update`
 
@@ -941,6 +1007,58 @@ agentmail inboxes api-keys update --inbox-id <inbox_id> --api-key-id <api_key_id
 |------|------|----------|-------------|
 | `--inbox-id` | `inboxesInboxId` | Yes |  |
 | `--api-key-id` | `ApiKeyId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
+### `agentmail inboxes browsers`
+
+#### `agentmail inboxes browsers create`
+
+Create Inbox Browser
+
+`POST /v0/inboxes/{inbox_id}/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes browsers get`
+
+Get Inbox Browser
+
+`GET /v0/inboxes/{inbox_id}/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--browser-id` | `BrowserId` | Yes |  |
+
+#### `agentmail inboxes browsers list`
+
+List Inbox Browsers
+
+`GET /v0/inboxes/{inbox_id}/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `Ascending` | No |  |
+| `--status` | `BrowserStatus[]` | No |  |
+
+#### `agentmail inboxes browsers update`
+
+Stop Inbox Browser
+
+`PATCH /v0/inboxes/{inbox_id}/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--browser-id` | `BrowserId` | Yes |  |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 ---
@@ -1348,6 +1466,19 @@ Rotate Inbox Credential
 | `--inbox-id` | `inboxesInboxId` | Yes |  |
 | `--credential-id` | `CredentialId` | Yes |  |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail inboxes credentials search`
+
+Search Inbox Credentials
+
+`GET /v0/inboxes/{inbox_id}/credentials/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
 
 #### `agentmail inboxes credentials sign`
 
@@ -2335,6 +2466,20 @@ agentmail inboxes webhooks list --inbox-id <inbox_id>
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
 
+#### `agentmail inboxes webhooks rotate-secret`
+
+Replace the inbox-scoped webhook's signing secret and return the webhook with the new one.
+The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+`POST /v0/inboxes/{inbox_id}/webhooks/{webhook_id}/rotate-secret`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--inbox-id` | `inboxesInboxId` | Yes |  |
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--idempotency-key` | `string` | No | A retry with the same key returns the first attempt's secret instead of rotating again. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
 #### `agentmail inboxes webhooks update`
 
 **CLI:**
@@ -2807,6 +2952,58 @@ See [Audit Log](/audit-log).
 
 ---
 
+### `agentmail pods browsers`
+
+#### `agentmail pods browsers create`
+
+Create Pod Browser
+
+`POST /v0/pods/{pod_id}/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--json` | `JSON` | No | Request body as JSON (or use individual body-field flags) |
+
+#### `agentmail pods browsers get`
+
+Get Pod Browser
+
+`GET /v0/pods/{pod_id}/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--browser-id` | `BrowserId` | Yes |  |
+
+#### `agentmail pods browsers list`
+
+List Pod Browsers
+
+`GET /v0/pods/{pod_id}/browsers`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+| `--ascending` | `Ascending` | No |  |
+| `--status` | `BrowserStatus[]` | No |  |
+
+#### `agentmail pods browsers update`
+
+Stop Pod Browser
+
+`PATCH /v0/pods/{pod_id}/browsers/{browser_id}`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--browser-id` | `BrowserId` | Yes |  |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
+---
+
 ### `agentmail pods credentials`
 
 #### `agentmail pods credentials assert`
@@ -2919,6 +3116,19 @@ Rotate Pod Credential
 | `--credential-id` | `CredentialId` | Yes |  |
 | `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
+#### `agentmail pods credentials search`
+
+Search Pod Credentials
+
+`GET /v0/pods/{pod_id}/credentials/search`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--q` | `string` | Yes |  |
+| `--limit` | `Limit` | No |  |
+| `--page-token` | `PageToken` | No |  |
+
 #### `agentmail pods credentials sign`
 
 Sign With Pod Credential
@@ -3018,6 +3228,7 @@ agentmail pods domains list --pod-id <pod_id>
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
+| `--include-organization` | `IncludeOrganization` | No |  |
 
 #### `agentmail pods domains update`
 
@@ -3649,6 +3860,20 @@ agentmail pods webhooks list --pod-id <pod_id>
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
 
+#### `agentmail pods webhooks rotate-secret`
+
+Replace the pod-scoped webhook's signing secret and return the webhook with the new one.
+The previous secret also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+`POST /v0/pods/{pod_id}/webhooks/{webhook_id}/rotate-secret`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--pod-id` | `podsPodId` | Yes |  |
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--idempotency-key` | `string` | No | A retry with the same key returns the first attempt's secret instead of rotating again. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
+
 #### `agentmail pods webhooks update`
 
 **CLI:**
@@ -3984,6 +4209,19 @@ agentmail webhooks list
 | `--limit` | `Limit` | No |  |
 | `--page-token` | `PageToken` | No |  |
 | `--ascending` | `Ascending` | No |  |
+
+#### `agentmail webhooks rotate-secret`
+
+Replace the webhook's signing secret and return the webhook with the new one. The previous secret
+also signs deliveries for `grace_period_seconds` (24 hours by default).
+
+`POST /v0/webhooks/{webhook_id}/rotate-secret`
+
+| Flag | Type | Required | Description |
+|------|------|----------|-------------|
+| `--webhook-id` | `webhooksWebhookId` | Yes |  |
+| `--idempotency-key` | `string` | No | A retry with the same key returns the first attempt's secret instead of rotating again. |
+| `--json` | `JSON` | Yes | Request body as JSON (or use individual body-field flags) |
 
 #### `agentmail webhooks update`
 
