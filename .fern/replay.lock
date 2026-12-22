@@ -87,17 +87,17 @@ generations:
 current_generation: a40629a73014cefd60d3c2de917f536c005b9da5
 patches:
   - id: patch-bf63549e
-    content_hash: sha256:a660ef1be2e6211b2d9aee152022a339ffd879d56f0e8b0b557ce0fb5e4d9b5c
+    content_hash: sha256:6af67190597d267a0eaa65db0f656650a44b325755a8be53edd77608fc55dc61
     original_commit: bf63549e7496ac12b1eb30eabb248d34ea1d642a
     original_message: "chore: restore .fernignore, defer windows npm package"
     original_author: Harry Du <shangrandu@gmail.com>
-    base_generation: 254b91ed69b0fb9ab9de59a57a2fbac2e47721ae
+    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
     files:
       - .github/workflows/ci.yml
       - Cargo.lock
     patch_content: |
       diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-      index 8e6e8af..5ecf547 100644
+      index 8a25fbb..a3ba4f3 100644
       --- a/.github/workflows/ci.yml
       +++ b/.github/workflows/ci.yml
       @@ -112,9 +112,6 @@ jobs:
@@ -120,7 +120,7 @@ patches:
        
                  cat > "${PKG_DIR}/package.json" <<PKGJSON
                  {
-      @@ -293,7 +289,6 @@ jobs:
+      @@ -297,7 +293,6 @@ jobs:
                    "linux-arm64": "agentmail-cli-linux-arm64",
                    "darwin-x64": "agentmail-cli-darwin-x64",
                    "darwin-arm64": "agentmail-cli-darwin-arm64",
@@ -129,7 +129,7 @@ patches:
        
                  const platformKey = os.platform() + "-" + os.arch();
       diff --git a/Cargo.lock b/Cargo.lock
-      index e40b666..7b520bb 100644
+      index 691e72b..66855f0 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
       @@ -8,6 +8,81 @@ version = "2.0.1"
@@ -138,7 +138,7 @@ patches:
        
       +[[package]]
       +name = "agentmail-cli"
-      +version = "1.1.0"
+      +version = "1.10.4"
       +dependencies = [
       + "agentmail_sdk",
       + "anyhow",
@@ -214,13 +214,22 @@ patches:
        [[package]]
        name = "aho-corasick"
        version = "1.1.4"
+      @@ -483,7 +558,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
+       dependencies = [
+        "libc",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
       @@ -492,54 +567,6 @@ version = "2.4.1"
        source = "registry+https://github.com/rust-lang/crates.io-index"
        checksum = "9f1f227452a390804cdb637b74a86990f2a7d7ba4b7d5693aac9b4dd6defd8d6"
        
       -[[package]]
       -name = "agentmail-cli"
-      -version = "1.1.0"
+      -version = "1.10.4"
       -dependencies = [
       - "agentmail_sdk",
       - "anyhow",
@@ -269,6 +278,54 @@ patches:
        [[package]]
        name = "find-msvc-tools"
        version = "0.1.9"
+      @@ -1839,14 +1866,14 @@ dependencies = [
+        "errno",
+        "libc",
+        "linux-raw-sys",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
+       name = "rustls"
+      -version = "0.23.41"
+      +version = "0.23.46"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+      -checksum = "6b92b125634d9b795e7beca796cc790df15a7fb38323bf3196fda83292d06b1f"
+      +checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+       dependencies = [
+        "once_cell",
+        "ring",
+      @@ -1880,9 +1907,9 @@ dependencies = [
+       
+       [[package]]
+       name = "rustls-webpki"
+      -version = "0.103.13"
+      +version = "0.103.16"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+      -checksum = "61c429a8649f110dddef65e2a5ad240f747e85f7758a6bccc7e5777bd33f756e"
+      +checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
+       dependencies = [
+        "ring",
+        "rustls-pki-types",
+      @@ -2297,7 +2324,7 @@ dependencies = [
+        "getrandom 0.4.3",
+        "once_cell",
+        "rustix",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
+      @@ -2889,7 +2916,7 @@ version = "0.1.11"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+       dependencies = [
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
       @@ -3264,30 +3291,3 @@ name = "zmij"
        version = "1.0.21"
        source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -564,7 +621,11 @@ patches:
                   {
                     "name": "agentmail-cli",
                     "version": "${VERSION}",
-                    "description": "CLI for agentmail",
+                    "description": "Command-line interface for the AgentMail API. Send, receive, reply, and manage threaded email conversations from your terminal.",
+                    "license": "MIT",
+                    "keywords": ["email","api","cli","agent","agentmail"],
+                    "homepage": "https://agentmail.to",
+                    "author": "AgentMail <support@agentmail.cc>",
                     "repository": {
                       "type": "git",
                       "url": "https://github.com/agentmail-to/agentmail-cli"
@@ -575,7 +636,7 @@ patches:
                     "optionalDependencies": {
                       ${OPTIONAL_DEPS}
                     },
-                    "files": ["bin/"]
+                    "files": ["bin/", "README.md"]
                   }
                   PKGJSON
 
@@ -623,6 +684,7 @@ patches:
                   }
                   LAUNCHER
 
+                  cp README.md "${PKG_DIR}/README.md"
                   cd "${PKG_DIR}"
                   # Pre-release detection. ANY SemVer pre-release (a "-" after the
                   # version core) must get a non-latest dist-tag: matching only
@@ -664,7 +726,7 @@ patches:
 
         [[package]]
         name = "agentmail-cli"
-        version = "1.1.0"
+        version = "1.10.4"
         dependencies = [
          "agentmail_sdk",
          "anyhow",
@@ -1212,7 +1274,7 @@ patches:
         checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
         dependencies = [
          "libc",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -2520,14 +2582,14 @@ patches:
          "errno",
          "libc",
          "linux-raw-sys",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
         name = "rustls"
-        version = "0.23.41"
+        version = "0.23.46"
         source = "registry+https://github.com/rust-lang/crates.io-index"
-        checksum = "6b92b125634d9b795e7beca796cc790df15a7fb38323bf3196fda83292d06b1f"
+        checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
         dependencies = [
          "once_cell",
          "ring",
@@ -2561,9 +2623,9 @@ patches:
 
         [[package]]
         name = "rustls-webpki"
-        version = "0.103.13"
+        version = "0.103.16"
         source = "registry+https://github.com/rust-lang/crates.io-index"
-        checksum = "61c429a8649f110dddef65e2a5ad240f747e85f7758a6bccc7e5777bd33f756e"
+        checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
         dependencies = [
          "ring",
          "rustls-pki-types",
@@ -2978,7 +3040,7 @@ patches:
          "getrandom 0.4.3",
          "once_cell",
          "rustix",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -3570,7 +3632,7 @@ patches:
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
         dependencies = [
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -3945,62 +4007,41 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: resolving
   - id: patch-9c5e5935
-    content_hash: sha256:4028d9dcd63eeec99dcff572323eea21bca92f35bc501bb4e37976dfd5bcd38c
+    content_hash: sha256:e7074059022c3ce2500122c74ce678b5550fadd30b5a41c5c7df8313bd2da476
     original_commit: 9c5e593522dcc9eaf98056966c8259239c329da3
     original_message: "chore: publish packageIdentity metadata to npm, restore .fernignore"
     original_author: Harry Du <shangrandu@gmail.com>
-    base_generation: 24b6309c660dc6df8954bfe8a1173b9b666ad607
+    base_generation: a40629a73014cefd60d3c2de917f536c005b9da5
     files:
       - .github/workflows/ci.yml
       - Cargo.lock
-    patch_content: |+
-      From 9c5e593522dcc9eaf98056966c8259239c329da3 Mon Sep 17 00:00:00 2001
-      From: Harry Du <shangrandu@gmail.com>
-      Date: Thu, 27 Aug 2026 23:25:58 -0700
-      Subject: [PATCH] chore: publish packageIdentity metadata to npm, restore
-       .fernignore
-
-      Re-applied by bin/post-regen-patch.py. Fern Replay preserved the repo
-      assets and the windows deferral from the previous release, so the only
-      new patch is the npm metadata one.
-
-      - ci.yml: the launcher's package.json now carries the configured
-        description, license MIT, keywords and homepage, ships README.md, and
-        the README is copied beside package.json so npm packs it. Until now
-        packageIdentity reached Cargo.toml and stopped there, which is why the
-        npm page for 1.1.0 reads "License: none" with no README and the
-        description "CLI for agentmail". The license gap is the part that
-        matters: dependency scanners reject unlicensed packages.
-      - .fernignore: reset by every regeneration because it cannot protect
-        itself; the assets it guards did survive.
-
-      win32-x64 stays out of the npm matrix while npm's spam flag on that
-      package name is open; the GitHub Release still carries the Windows
-      binary and .ps1 installer.
-      ---
-       .github/workflows/ci.yml |  8 +++++--
-       Cargo.lock               | 50 +---------------------------------------
-       2 files changed, 7 insertions(+), 51 deletions(-)
-
+    patch_content: |
       diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
-      index 5ecf547..00c5679 100644
+      index 8a25fbb..f445ed1 100644
       --- a/.github/workflows/ci.yml
       +++ b/.github/workflows/ci.yml
-      @@ -260,7 +260,10 @@ jobs:
+      @@ -112,9 +112,6 @@ jobs:
+                 - rust-target: aarch64-apple-darwin
+                   runner: macos-latest
+                   npm-platform-suffix: darwin-arm64
+      -          - rust-target: x86_64-pc-windows-msvc
+      -            runner: windows-latest
+      -            npm-platform-suffix: win32-x64
+           steps:
+             - name: Checkout repo
+               uses: actions/checkout@v6
+      @@ -257,8 +254,7 @@ jobs:
+                 OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-linux-x64\": \"${VERSION}\","
+                 OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-linux-arm64\": \"${VERSION}\","
+                 OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-darwin-x64\": \"${VERSION}\","
+      -          OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-darwin-arm64\": \"${VERSION}\","
+      -          OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-win32-x64\": \"${VERSION}\""
+      +          OPTIONAL_DEPS="${OPTIONAL_DEPS}\"agentmail-cli-darwin-arm64\": \"${VERSION}\""
+       
+                 cat > "${PKG_DIR}/package.json" <<PKGJSON
                  {
-                   "name": "agentmail-cli",
-                   "version": "${VERSION}",
-      -            "description": "CLI for agentmail",
-      +            "description": "Command-line interface for the AgentMail API. Send, receive, reply, and manage threaded email conversations from your terminal.",
-      +            "license": "MIT",
-      +            "keywords": ["email", "api", "cli", "agent", "agentmail"],
-      +            "homepage": "https://agentmail.to",
-                   "repository": {
-                     "type": "git",
-                     "url": "https://github.com/agentmail-to/agentmail-cli"
-      @@ -271,7 +274,7 @@ jobs:
+      @@ -279,7 +275,7 @@ jobs:
                    "optionalDependencies": {
                      ${OPTIONAL_DEPS}
                    },
@@ -4009,7 +4050,15 @@ patches:
                  }
                  PKGJSON
        
-      @@ -319,6 +322,7 @@ jobs:
+      @@ -297,7 +293,6 @@ jobs:
+                   "linux-arm64": "agentmail-cli-linux-arm64",
+                   "darwin-x64": "agentmail-cli-darwin-x64",
+                   "darwin-arm64": "agentmail-cli-darwin-arm64",
+      -            "win32-x64": "agentmail-cli-win32-x64",
+                 };
+       
+                 const platformKey = os.platform() + "-" + os.arch();
+      @@ -328,6 +323,7 @@ jobs:
                  }
                  LAUNCHER
        
@@ -4018,25 +4067,107 @@ patches:
                  # Pre-release detection. ANY SemVer pre-release (a "-" after the
                  # version core) must get a non-latest dist-tag: matching only
       diff --git a/Cargo.lock b/Cargo.lock
-      index 489673f..dc894f9 100644
+      index 691e72b..66855f0 100644
       --- a/Cargo.lock
       +++ b/Cargo.lock
-      @@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+      @@ -8,6 +8,81 @@ version = "2.0.1"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
+       
+      +[[package]]
+      +name = "agentmail-cli"
+      +version = "1.10.4"
+      +dependencies = [
+      + "agentmail_sdk",
+      + "anyhow",
+      + "base64",
+      + "bytes",
+      + "chrono",
+      + "clap",
+      + "clap_complete",
+      + "clap_mangen",
+      + "dotenvy",
+      + "form_urlencoded",
+      + "futures-util",
+      + "hmac",
+      + "httpdate",
+      + "jmespath",
+      + "keyring",
+      + "libc",
+      + "num-bigint",
+      + "ordered-float",
+      + "percent-encoding",
+      + "pin-project",
+      + "rand 0.8.6",
+      + "reqwest",
+      + "reqwest-sse",
+      + "secrecy",
+      + "serde",
+      + "serde_json",
+      + "serde_json_path",
+      + "serde_qs",
+      + "serde_yaml",
+      + "serial_test",
+      + "sha2",
+      + "tempfile",
+      + "thiserror 2.0.18",
+      + "tokio",
+      + "tokio-tungstenite",
+      + "tokio-util",
+      + "tracing",
+      + "tracing-appender",
+      + "tracing-subscriber",
+      + "unicode-normalization",
+      + "webbrowser",
+      + "wiremock",
+      +]
+      +
+      +[[package]]
+      +name = "agentmail_sdk"
+      +version = "0.1.0"
+      +dependencies = [
+      + "agentmail_types",
+      + "bytes",
+      + "chrono",
+      + "futures",
+      + "reqwest",
+      + "serde",
+      + "serde_json",
+      + "thiserror 1.0.69",
+      + "tokio",
+      +]
+      +
+      +[[package]]
+      +name = "agentmail_types"
+      +version = "0.0.0"
+      +dependencies = [
+      + "base64",
+      + "chrono",
+      + "num-bigint",
+      + "ordered-float",
+      + "serde",
+      + "serde_json",
+      +]
+      +
+       [[package]]
+       name = "aho-corasick"
+       version = "1.1.4"
+      @@ -483,7 +558,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
+       dependencies = [
+        "libc",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
        
        [[package]]
-       name = "agentmail-cli"
-      -version = "1.1.0"
-      +version = "1.1.1"
-       dependencies = [
-        "agentmail_sdk",
-        "anyhow",
-      @@ -567,54 +567,6 @@ version = "2.4.1"
+      @@ -492,54 +567,6 @@ version = "2.4.1"
        source = "registry+https://github.com/rust-lang/crates.io-index"
        checksum = "9f1f227452a390804cdb637b74a86990f2a7d7ba4b7d5693aac9b4dd6defd8d6"
        
       -[[package]]
       -name = "agentmail-cli"
-      -version = "1.1.1"
+      -version = "1.10.4"
       -dependencies = [
       - "agentmail_sdk",
       - "anyhow",
@@ -4085,9 +4216,85 @@ patches:
        [[package]]
        name = "find-msvc-tools"
        version = "0.1.9"
-      -- 
-      2.52.0
-
+      @@ -1839,14 +1866,14 @@ dependencies = [
+        "errno",
+        "libc",
+        "linux-raw-sys",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
+       name = "rustls"
+      -version = "0.23.41"
+      +version = "0.23.46"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+      -checksum = "6b92b125634d9b795e7beca796cc790df15a7fb38323bf3196fda83292d06b1f"
+      +checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
+       dependencies = [
+        "once_cell",
+        "ring",
+      @@ -1880,9 +1907,9 @@ dependencies = [
+       
+       [[package]]
+       name = "rustls-webpki"
+      -version = "0.103.13"
+      +version = "0.103.16"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+      -checksum = "61c429a8649f110dddef65e2a5ad240f747e85f7758a6bccc7e5777bd33f756e"
+      +checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
+       dependencies = [
+        "ring",
+        "rustls-pki-types",
+      @@ -2297,7 +2324,7 @@ dependencies = [
+        "getrandom 0.4.3",
+        "once_cell",
+        "rustix",
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
+      @@ -2889,7 +2916,7 @@ version = "0.1.11"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
+       dependencies = [
+      - "windows-sys 0.52.0",
+      + "windows-sys 0.60.2",
+       ]
+       
+       [[package]]
+      @@ -3264,30 +3291,3 @@ name = "zmij"
+       version = "1.0.21"
+       source = "registry+https://github.com/rust-lang/crates.io-index"
+       checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
+      -
+      -[[package]]
+      -name = "agentmail_types"
+      -version = "0.0.0"
+      -dependencies = [
+      - "base64",
+      - "chrono",
+      - "num-bigint",
+      - "ordered-float",
+      - "serde",
+      - "serde_json",
+      -]
+      -
+      -[[package]]
+      -name = "agentmail_sdk"
+      -version = "0.1.0"
+      -dependencies = [
+      - "agentmail_types",
+      - "bytes",
+      - "chrono",
+      - "futures",
+      - "reqwest",
+      - "serde",
+      - "serde_json",
+      - "thiserror 1.0.69",
+      - "tokio",
+      -]
     theirs_snapshot:
       .github/workflows/ci.yml: |
         name: ci
@@ -4354,8 +4561,9 @@ patches:
                     "version": "${VERSION}",
                     "description": "Command-line interface for the AgentMail API. Send, receive, reply, and manage threaded email conversations from your terminal.",
                     "license": "MIT",
-                    "keywords": ["email", "api", "cli", "agent", "agentmail"],
+                    "keywords": ["email","api","cli","agent","agentmail"],
                     "homepage": "https://agentmail.to",
+                    "author": "AgentMail <support@agentmail.cc>",
                     "repository": {
                       "type": "git",
                       "url": "https://github.com/agentmail-to/agentmail-cli"
@@ -4456,7 +4664,7 @@ patches:
 
         [[package]]
         name = "agentmail-cli"
-        version = "1.1.1"
+        version = "1.10.4"
         dependencies = [
          "agentmail_sdk",
          "anyhow",
@@ -5004,7 +5212,7 @@ patches:
         checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
         dependencies = [
          "libc",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -6312,14 +6520,14 @@ patches:
          "errno",
          "libc",
          "linux-raw-sys",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
         name = "rustls"
-        version = "0.23.41"
+        version = "0.23.46"
         source = "registry+https://github.com/rust-lang/crates.io-index"
-        checksum = "6b92b125634d9b795e7beca796cc790df15a7fb38323bf3196fda83292d06b1f"
+        checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
         dependencies = [
          "once_cell",
          "ring",
@@ -6353,9 +6561,9 @@ patches:
 
         [[package]]
         name = "rustls-webpki"
-        version = "0.103.13"
+        version = "0.103.16"
         source = "registry+https://github.com/rust-lang/crates.io-index"
-        checksum = "61c429a8649f110dddef65e2a5ad240f747e85f7758a6bccc7e5777bd33f756e"
+        checksum = "4443b1b6d39d7c663139942cc4558262562d2c84123bb6282ef177009ca8b281"
         dependencies = [
          "ring",
          "rustls-pki-types",
@@ -6770,7 +6978,7 @@ patches:
          "getrandom 0.4.3",
          "once_cell",
          "rustix",
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -7362,7 +7570,7 @@ patches:
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
         dependencies = [
-         "windows-sys 0.52.0",
+         "windows-sys 0.60.2",
         ]
 
         [[package]]
@@ -7737,7 +7945,6 @@ patches:
         version = "1.0.21"
         source = "registry+https://github.com/rust-lang/crates.io-index"
         checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
-    status: resolving
   - id: patch-b8e6ac9c
     content_hash: sha256:7b5ffd347432b98c7f07d951adc1c88407de456422cecedb103e7f1c8f5fcba2
     original_commit: b8e6ac9c944a75ed4263a558811a73d9f3a0730b
