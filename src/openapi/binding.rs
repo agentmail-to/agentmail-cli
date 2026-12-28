@@ -714,14 +714,13 @@ impl Binding for OpenApiBinding {
                 ));
             }
 
-            // When --page-all is active on a TTY without --no-pager,
-            // let the executor write directly to the pager (capture_output
-            // = false). The executor spawns the pager and returns None,
-            // which maps to DispatchResult::Handled below.
-            let use_pager = pagination.page_all
-                && !pagination.no_pager
-                && std::io::stdout().is_terminal();
-            let capture_output = !pipeline.is_raw() && !pipeline.is_http() && !use_pager;
+            // AgentMail promises one page per line even when piped or
+            // using --no-pager. Capturing buffers the entire result as an
+            // array. Let the executor stream pages and manage its own pager.
+            let stream_pages = pagination.page_all
+                && (self.inner.name == "agentmail"
+                    || (!pagination.no_pager && std::io::stdout().is_terminal()));
+            let capture_output = !pipeline.is_raw() && !pipeline.is_http() && !stream_pages;
 
             let result = executor::execute_method(
                 doc,

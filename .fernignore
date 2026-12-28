@@ -14,3 +14,6 @@ cli/agentmail/custom.rs
 
 # The automated-review workflow is hand-added; the generator would delete it as an unknown file.
 .github/workflows/ai-review.yml
+
+# Keep the real CLI pagination regression tests across SDK generations.
+tests/agentmail_pagination.rs
