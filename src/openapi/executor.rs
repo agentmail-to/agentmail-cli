@@ -1018,6 +1018,9 @@ async fn build_http_request(
         if let Some((name, value)) =
             page_state.injection(method.pagination.as_ref(), &pagination.token_query_param)
         {
+            // A user-supplied resume token belongs only on the first request.
+            // Keep all other query pairs, including repeated filters.
+            all_query_params.retain(|(key, _)| key != &name);
             all_query_params.push((name, value));
         }
         // Upload operations carry `uploadType=multipart`; route it through the

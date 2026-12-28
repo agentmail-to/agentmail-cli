@@ -141,6 +141,22 @@ agentmail <resource> <method> --human | less
 agentmail --help --format json | jq '.operations | length'
 ```
 
+### Reading multiple pages
+
+On commands with a page token, use `--page-all` to follow the cursor.
+For example, to export up to ten pages of messages, one JSON object per page:
+
+```bash
+agentmail inboxes messages list --inbox-id "$INBOX_ID" --page-all --format json
+```
+
+By default the CLI waits 100 ms between pages and stops after ten pages.
+Use `--page-limit` to change the cap and `--page-delay` to set the delay in
+milliseconds. If the last page still has a `next_page_token`, pass it as
+`--page-token` with the same filters to resume. An empty page can still
+have a continuation token. Check the exit status before treating an export
+as complete, since a later request can fail after earlier pages were printed.
+
 ### Shell completion
 
 Generate shell completion scripts:

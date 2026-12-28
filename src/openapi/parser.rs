@@ -1278,6 +1278,36 @@ fn lower_security_scheme(raw: &OpenApiSecurityScheme) -> SecurityScheme {
     }
 }
 
+/// AgentMail declares the cursor on each operation, not in shared parameters.
+/// Infer a route only when both ends of the cursor and a single inline
+/// collection are present. Thread metadata arrays are component references.
+fn agentmail_cursor(
+    params: &HashMap<String, MethodParameter>,
+    response: Option<&SchemaRef>,
+    schemas: &HashMap<String, JsonSchema>,
+) -> Option<PaginationConfig> {
+    let token = params.get("page_token")?;
+    if token.location.as_deref() != Some("query") || token.param_type.as_deref() != Some("string") {
+        return None;
+    }
+    let schema = schemas.get(response?.schema_ref.as_ref()?)?;
+    let next = schema.properties.get("next_page_token")?;
+    if next.schema_ref.as_deref() != Some("PageToken") {
+        return None;
+    }
+    let mut arrays = schema.properties.iter()
+        .filter(|(_, field)| field.prop_type.as_deref() == Some("array"));
+    let (results, _) = arrays.next()?;
+    if arrays.next().is_some() {
+        return None;
+    }
+    Some(PaginationConfig::Cursor {
+        cursor: "page_token".into(),
+        next_cursor: "next_page_token".into(),
+        results: results.clone(),
+    })
+}
+
 // ---------------------------------------------------------------------------
 // Helper: camelCase → kebab-case
 /// Detect pagination config from the OpenAPI spec's components/parameters.
@@ -3172,6 +3202,16 @@ pub fn load_openapi_spec_from_value(
                 spec_root_pagination.as_ref(),
                 operation.operation_id.as_deref().unwrap_or("unknown"),
             )?;
+
+            let pagination = if cli_name == "agentmail"
+                && http_method == "GET"
+                && operation.x_fern_pagination.is_none()
+                && spec_root_pagination.is_none()
+            {
+                agentmail_cursor(&params, response.as_ref(), &doc.schemas)
+            } else {
+                pagination
+            };
 
             let retries = resolve_retries_extension(
                 operation.x_fern_retries.as_ref(),
